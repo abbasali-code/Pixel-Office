@@ -23,6 +23,7 @@
   const outdentButton = document.getElementById("outdentButton");
   const indentButton = document.getElementById("indentButton");
   let savedRange = null;
+  let savedSelectionBookmark = null;
 
   // Word-based history engine.
   const HISTORY_LIMIT = 100;
@@ -347,62 +348,146 @@
     }
   });
 
+  function nodeIsInsideEditor(node) {
+    return Boolean(node && (node === editor || editor.contains(node)));
+  }
+
+  function saveSelectionBookmark(range) {
+    if (!range || !nodeIsInsideEditor(range.startContainer) ||
+        !nodeIsInsideEditor(range.endContainer)) return false;
+
+    savedRange = range.cloneRange();
+    savedSelectionBookmark = {
+      startContainer: range.startContainer,
+      startOffset: range.startOffset,
+      endContainer: range.endContainer,
+      endOffset: range.endOffset,
+      collapsed: range.collapsed
+    };
+    return true;
+  }
+
   function rememberSelection() {
     const selection = window.getSelection();
     if (!selection || !selection.rangeCount) return;
 
     const range = selection.getRangeAt(0);
-    const anchorInside = selection.anchorNode === editor || editor.contains(selection.anchorNode);
-    const focusInside = selection.focusNode === editor || editor.contains(selection.focusNode);
-    if (anchorInside && focusInside) {
-      savedRange = range.cloneRange();
+    if (nodeIsInsideEditor(selection.anchorNode) &&
+        nodeIsInsideEditor(selection.focusNode)) {
+      saveSelectionBookmark(range);
     }
   }
 
   function restoreSelection() {
-    const rangeRoot = savedRange && savedRange.commonAncestorContainer;
-    const rangeInside = rangeRoot === editor || (rangeRoot && editor.contains(rangeRoot));
-    if (!savedRange || !rangeInside) {
+    let range = null;
+    const bookmark = savedSelectionBookmark;
+
+    if (bookmark &&
+        nodeIsInsideEditor(bookmark.startContainer) &&
+        nodeIsInsideEditor(bookmark.endContainer)) {
+      try {
+        const maxOffset = node => node.nodeType === Node.TEXT_NODE
+          ? (node.nodeValue || "").length
+          : node.childNodes.length;
+
+        range = document.createRange();
+        range.setStart(bookmark.startContainer,
+          Math.min(bookmark.startOffset, maxOffset(bookmark.startContainer)));
+        range.setEnd(bookmark.endContainer,
+          Math.min(bookmark.endOffset, maxOffset(bookmark.endContainer)));
+      } catch {
+        range = null;
+      }
+    }
+
+    if (!range && savedRange) {
+      const root = savedRange.commonAncestorContainer;
+      if (nodeIsInsideEditor(root)) {
+        try {
+          range = savedRange.cloneRange();
+        } catch {
+          range = null;
+        }
+      }
+    }
+
+    if (!range) {
       editor.focus();
       return false;
     }
 
     editor.focus();
     const selection = window.getSelection();
+    if (!selection) return false;
     selection.removeAllRanges();
-    selection.addRange(savedRange.cloneRange());
+    selection.addRange(range);
+    saveSelectionBookmark(range);
     return true;
   }
 
-  function applyInlineStyle(property, value, command) {
-    restoreSelection();
+  function compareDomPoints(nodeA, offsetA, nodeB, offsetB) {
+    const pointA = document.createRange();
+    const pointB = document.createRange();
+    pointA.setStart(nodeA, offsetA);
+    pointA.collapse(true);
+    pointB.setStart(nodeB, offsetB);
+    pointB.collapse(true);
+    return pointA.compareBoundaryPoints(Range.START_TO_START, pointB);
+  }
 
-    const selection = window.getSelection();
-    if (!selection || !selection.rangeCount) return;
-
-    const range = selection.getRangeAt(0).cloneRange();
-    commitCurrentState();
-    if (range.collapsed) {
-      // Preserve the selected format for text typed at the current caret.
-      document.execCommand(command, false, value);
-      rememberSelection();
-      return;
-    }
-
+  function getSelectedTextNodes(range) {
     const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
-    const textNodes = [];
+    const selected = [];
     let node;
 
     while ((node = walker.nextNode())) {
-      if (!node.nodeValue || !range.intersectsNode(node)) continue;
+      const length = node.nodeValue ? node.nodeValue.length : 0;
+      if (!length) continue;
+
+      const endsBeforeNode = compareDomPoints(
+        range.endContainer, range.endOffset, node, 0
+      ) <= 0;
+      const startsAfterNode = compareDomPoints(
+        range.startContainer, range.startOffset, node, length
+      ) >= 0;
+      if (endsBeforeNode || startsAfterNode) continue;
 
       const startOffset = range.startContainer === node ? range.startOffset : 0;
-      const endOffset = range.endContainer === node ? range.endOffset : node.nodeValue.length;
-      if (endOffset > startOffset) textNodes.push({ node, startOffset, endOffset });
+      const endOffset = range.endContainer === node ? range.endOffset : length;
+      if (endOffset > startOffset) selected.push({node,startOffset,endOffset});
+    }
+    return selected;
+  }
+
+  function applyInlineStyle(property, value, command) {
+    if (!restoreSelection()) return false;
+    const selection = window.getSelection();
+    if (!selection || !selection.rangeCount) return false;
+
+    const range = selection.getRangeAt(0).cloneRange();
+    commitCurrentState();
+
+    if (range.collapsed || !range.toString()) {
+      const applied = document.execCommand(command, false, value);
+      rememberSelection();
+      saveHistory();
+      return Boolean(applied);
+    }
+
+    let textNodes;
+    try {
+      textNodes = getSelectedTextNodes(range);
+    } catch (error) {
+      console.error("Pixel Writer: cannot resolve selected text nodes.", error);
+      return false;
+    }
+
+    if (!textNodes.length) {
+      console.warn("Pixel Writer: no text nodes found for the saved selection.");
+      return false;
     }
 
     const wrappers = [];
-    // Process backwards so text splitting never changes offsets of remaining nodes.
     for (let i = textNodes.length - 1; i >= 0; i--) {
       const item = textNodes[i];
       let selectedNode = item.node;
@@ -415,24 +500,23 @@
       }
 
       const span = document.createElement("span");
-      span.style.setProperty(property, value);
-      selectedNode.parentNode.insertBefore(span, selectedNode);
+      span.style.setProperty(property,value);
+      selectedNode.parentNode.insertBefore(span,selectedNode);
       span.appendChild(selectedNode);
       wrappers.push(span);
     }
 
-    if (!wrappers.length) return;
-
     wrappers.reverse();
     const updatedRange = document.createRange();
     updatedRange.setStartBefore(wrappers[0]);
-    updatedRange.setEndAfter(wrappers[wrappers.length - 1]);
+    updatedRange.setEndAfter(wrappers[wrappers.length-1]);
 
     selection.removeAllRanges();
     selection.addRange(updatedRange);
-    savedRange = updatedRange.cloneRange();
+    saveSelectionBookmark(updatedRange);
     editor.focus();
     saveHistory();
+    return true;
   }
 
 
@@ -452,7 +536,12 @@
     function drawRecent(){recentBox.replaceChildren();recent.forEach(h=>{let b=document.createElement("button");b.type="button";b.className="recent-color";b.style.setProperty("--swatch",h);b.title=h;b.setAttribute("aria-label","انتخاب "+h);b.onclick=()=>set(h);recentBox.append(b)})}
     function close(){pop.hidden=true;trigger.setAttribute("aria-expanded","false")}
     function open(){rememberSelection();document.querySelectorAll(".color-popover:not([hidden])").forEach(p=>{p.hidden=true;p.closest(".color-picker-wrap").querySelector(".picker-trigger").setAttribute("aria-expanded","false")});draft=current;hsv=toHsv(current);paint();drawRecent();pop.hidden=false;trigger.setAttribute("aria-expanded","true")}
-    trigger.addEventListener("pointerdown",rememberSelection);trigger.addEventListener("mousedown",e=>{e.preventDefault();rememberSelection()});trigger.onclick=()=>pop.hidden?open():close();
+    trigger.addEventListener("pointerdown",rememberSelection,true);
+    trigger.addEventListener("mousedown",event=>{event.preventDefault();rememberSelection()});
+    pop.addEventListener("mousedown",event=>{
+      if(event.target.closest("button")) event.preventDefault();
+    });
+    trigger.onclick=()=>pop.hidden?open():close();
     w.querySelector(".picker-close").onclick=close;w.querySelector(".picker-cancel").onclick=close;
     w.querySelector(".picker-apply").onclick=()=>{current=draft;rememberColor(current);applyInlineStyle(property,current,command);close()};
     w.querySelector(".save-color-button").onclick=()=>{rememberColor(draft);drawRecent()};
