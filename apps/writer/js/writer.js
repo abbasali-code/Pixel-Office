@@ -18,6 +18,10 @@
     left: document.getElementById("alignLeftButton"),
     justify: document.getElementById("alignJustifyButton")
   };
+  const bulletListButton = document.getElementById("bulletListButton");
+  const numberedListButton = document.getElementById("numberedListButton");
+  const outdentButton = document.getElementById("outdentButton");
+  const indentButton = document.getElementById("indentButton");
   let savedRange = null;
 
   // Word-based history engine.
@@ -195,6 +199,7 @@
     inputStartState = null;
     isDeleting = false;
     updateHistoryButtons();
+    updateListButtonStates();
   }
 
   function undo() {
@@ -472,6 +477,59 @@
     button.addEventListener("click", () => applyAlignment(alignment));
   });
 
+  function currentListItem() {
+    const selection = window.getSelection();
+    if (!selection || !selection.rangeCount || !selection.anchorNode) return null;
+    let node = selection.anchorNode;
+    if (node.nodeType === Node.TEXT_NODE) node = node.parentElement;
+    if (!node || node === editor) return null;
+    const item = node.closest ? node.closest("li") : null;
+    return item && editor.contains(item) ? item : null;
+  }
+
+  function updateListButtonStates() {
+    const item = currentListItem();
+    const parentList = item ? item.parentElement : null;
+    const isUnordered = parentList && parentList.tagName === "UL";
+    const isOrdered = parentList && parentList.tagName === "OL";
+    const unorderedActive = item ? Boolean(isUnordered) : Boolean(document.queryCommandState("insertUnorderedList"));
+    const orderedActive = item ? Boolean(isOrdered) : Boolean(document.queryCommandState("insertOrderedList"));
+
+    bulletListButton.classList.toggle("is-active", unorderedActive);
+    bulletListButton.setAttribute("aria-pressed", String(unorderedActive));
+    numberedListButton.classList.toggle("is-active", orderedActive);
+    numberedListButton.setAttribute("aria-pressed", String(orderedActive));
+  }
+
+  function runParagraphCommand(command) {
+    restoreSelection();
+    const selection = window.getSelection();
+    if (!selection || !selection.rangeCount) return;
+
+    commitCurrentState();
+    document.execCommand(command, false, null);
+    rememberSelection();
+    saveHistory();
+    updateListButtonStates();
+    updateAlignmentState();
+    editor.focus();
+  }
+
+  [bulletListButton, numberedListButton, outdentButton, indentButton].forEach(button => {
+    button.addEventListener("mousedown", event => event.preventDefault());
+  });
+  bulletListButton.addEventListener("click", () => runParagraphCommand("insertUnorderedList"));
+  numberedListButton.addEventListener("click", () => runParagraphCommand("insertOrderedList"));
+  outdentButton.addEventListener("click", () => runParagraphCommand("outdent"));
+  indentButton.addEventListener("click", () => runParagraphCommand("indent"));
+
+  editor.addEventListener("keydown", event => {
+    if (event.key !== "Tab" || !currentListItem()) return;
+    event.preventDefault();
+    rememberSelection();
+    runParagraphCommand(event.shiftKey ? "outdent" : "indent");
+  });
+
   lineHeightSelect.addEventListener("mousedown", rememberSelection);
   lineHeightSelect.addEventListener("change", () => {
     restoreSelection();
@@ -530,12 +588,25 @@
   editor.addEventListener("keyup", () => {
     rememberSelection();
     updateAlignmentState();
+    updateListButtonStates();
     boldButton.classList.toggle("is-active", document.queryCommandState("bold"));
     italicButton.classList.toggle("is-active", document.queryCommandState("italic"));
     underlineButton.classList.toggle("is-active", document.queryCommandState("underline"));
   });
-  document.addEventListener("selectionchange", rememberSelection);
-  editor.addEventListener("mouseup", rememberSelection);
+  document.addEventListener("selectionchange", () => {
+    rememberSelection();
+    const selection = window.getSelection();
+    if (selection && selection.anchorNode &&
+        (selection.anchorNode === editor || editor.contains(selection.anchorNode))) {
+      updateAlignmentState();
+      updateListButtonStates();
+    }
+  });
+  editor.addEventListener("mouseup", () => {
+    rememberSelection();
+    updateAlignmentState();
+    updateListButtonStates();
+  });
   editor.addEventListener("beforeinput", handleBeforeInput);
   editor.addEventListener("input", (event) => {
     rememberSelection();
@@ -567,4 +638,5 @@
 
   saveHistory();
   setDirection("rtl");
+  updateListButtonStates();
 })();
