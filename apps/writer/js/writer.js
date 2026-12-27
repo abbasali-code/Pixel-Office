@@ -9,6 +9,13 @@
   const italicButton = document.getElementById("italicButton");
   const underlineButton = document.getElementById("underlineButton");
   const fontSizeSelect = document.getElementById("fontSizeSelect");
+  const lineHeightSelect = document.getElementById("lineHeightSelect");
+  const alignmentButtons = {
+    right: document.getElementById("alignRightButton"),
+    center: document.getElementById("alignCenterButton"),
+    left: document.getElementById("alignLeftButton"),
+    justify: document.getElementById("alignJustifyButton")
+  };
   let savedRange = null;
 
   function rememberSelection() {
@@ -124,6 +131,60 @@
   document.addEventListener("pointerdown",e=>{if(!e.target.closest(".color-picker-wrap"))document.querySelectorAll(".color-popover:not([hidden])").forEach(p=>{p.hidden=true;p.closest(".color-picker-wrap").querySelector(".picker-trigger").setAttribute("aria-expanded","false")})});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".color-popover:not([hidden])").forEach(p=>{p.hidden=true;p.closest(".color-picker-wrap").querySelector(".picker-trigger").setAttribute("aria-expanded","false")})});
 
+  function selectedBlocks() {
+    const selection = window.getSelection();
+    if (!selection || !selection.rangeCount) return [editor];
+    const range = selection.getRangeAt(0);
+    const blockTags = new Set(["P", "DIV", "LI", "H1", "H2", "H3", "H4", "H5", "H6", "BLOCKQUOTE", "PRE"]);
+    if (range.collapsed) {
+      let node = range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer : range.startContainer.parentElement;
+      while (node && node !== editor && !blockTags.has(node.tagName)) node = node.parentElement;
+      return node && node !== editor ? [node] : [editor];
+    }
+    const walker = document.createTreeWalker(editor, NodeFilter.SHOW_ELEMENT);
+    const blocks = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (blockTags.has(node.tagName) && range.intersectsNode(node)) blocks.push(node);
+    }
+    return blocks.length ? blocks : [editor];
+  }
+
+  function updateAlignmentState() {
+    const states = {
+      right: document.queryCommandState("justifyRight"),
+      center: document.queryCommandState("justifyCenter"),
+      left: document.queryCommandState("justifyLeft"),
+      justify: document.queryCommandState("justifyFull")
+    };
+    Object.entries(alignmentButtons).forEach(([name, button]) => {
+      const active = Boolean(states[name]);
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function applyAlignment(alignment) {
+    restoreSelection();
+    const commands = { right: "justifyRight", center: "justifyCenter", left: "justifyLeft", justify: "justifyFull" };
+    document.execCommand(commands[alignment], false, null);
+    updateAlignmentState();
+    rememberSelection();
+  }
+
+  Object.entries(alignmentButtons).forEach(([alignment, button]) => {
+    button.addEventListener("mousedown", event => event.preventDefault());
+    button.addEventListener("click", () => applyAlignment(alignment));
+  });
+
+  lineHeightSelect.addEventListener("mousedown", rememberSelection);
+  lineHeightSelect.addEventListener("change", () => {
+    restoreSelection();
+    selectedBlocks().forEach(block => block.style.lineHeight = lineHeightSelect.value);
+    rememberSelection();
+    editor.focus();
+  });
+
   function setDirection(direction) {
     const isRtl = direction === "rtl";
     editor.setAttribute("dir", direction);
@@ -167,6 +228,7 @@
 
   editor.addEventListener("keyup", () => {
     rememberSelection();
+    updateAlignmentState();
     boldButton.classList.toggle("is-active", document.queryCommandState("bold"));
     italicButton.classList.toggle("is-active", document.queryCommandState("italic"));
     underlineButton.classList.toggle("is-active", document.queryCommandState("underline"));

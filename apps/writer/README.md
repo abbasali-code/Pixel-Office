@@ -6,8 +6,8 @@
 
 یک محیط نوشتن ساده، سبک و راست‌چین؛ در حال توسعه به‌عنوان بخشی از Pixel Office.
 
-[![Version](https://img.shields.io/badge/Writer-0.3%20Beta-F2D36B?style=flat-square)](./)
-[![Engine](https://img.shields.io/badge/Engine-0.3%20Beta-64748B?style=flat-square)](./)
+[![Version](https://img.shields.io/badge/Writer-0.4%20Beta-F2D36B?style=flat-square)](./)
+[![Engine](https://img.shields.io/badge/Engine-0.4%20Beta-64748B?style=flat-square)](./)
 [![Status](https://img.shields.io/badge/Status-Beta-E8B84A?style=flat-square)](./)
 
 [اجرای Pixel Writer](https://abbasali-code.github.io/Pixel-Office/apps/writer/) · [مخزن Pixel Office](https://github.com/abbasali-code/Pixel-Office)
@@ -27,6 +27,8 @@
 - Color Picker اختصاصی با انتخاب بصری رنگ
 - ورود رنگ با کدهای HEX و RGB
 - رنگ‌های اخیر و ذخیره آن‌ها در مرورگر با `localStorage`
+- تراز پاراگراف: راست، چپ، وسط و دوطرفه
+- تنظیم فاصله خطوط پاراگراف
 
 > **وضعیت پروژه:** نسخه بتا است؛ امکانات و رفتار برنامه ممکن است در نسخه‌های بعدی تغییر کند.
 
@@ -46,7 +48,13 @@ writer/
 
 تغییرات از جدید به قدیم نوشته می‌شوند. هر نسخه یک بخش مستقل دارد تا مرور تاریخچه ساده و قابل پیگیری باشد.
 
-### 🟡 0.3 Beta — Color Picker اختصاصی
+### 🟡 0.4 Beta — Paragraph Formatting
+**نوع انتشار:** قابلیت جدید
+
+- اضافه‌شدن ابزارهای تراز راست، چپ، وسط و دوطرفه
+- اضافه‌شدن تنظیم فاصله خطوط برای پاراگراف انتخاب‌شده
+
+### 🟡 0.4 Beta — Color Picker اختصاصی
 **نوع انتشار:** قابلیت جدید
 
 - جایگزینی انتخابگر پیش‌فرض مرورگر با Color Picker اختصاصی
@@ -58,14 +66,14 @@ writer/
 - ذخیره رنگ‌های اخیر در `localStorage`
 - پشتیبانی از انتخابگر جداگانه برای رنگ متن و هایلایت
 
-### 🛠️ 0.3 Beta — Bug Fixed
+### 🛠️ 0.4 Beta — Bug Fixed
 **نوع انتشار:** رفع اشکال
 
 - بهبود نگهداری و بازیابی محدوده انتخاب‌شده متن
 - پایدارترشدن اعمال رنگ متن و هایلایت روی متن انتخاب‌شده
 - بهبود رفتار انتخاب رنگ هنگام تعامل با ابزارهای نوار قالب‌بندی
 
-### 🎨 0.3 Beta — Text Color & Highlight
+### 🎨 0.4 Beta — Text Color & Highlight
 **نوع انتشار:** قابلیت جدید
 
 - اضافه‌شدن انتخاب رنگ دلخواه متن

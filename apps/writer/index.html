@@ -21,8 +21,8 @@
     </div>
 
     <div class="version-group" aria-label="نسخه‌های نرم‌افزار">
-      <span class="version-pill writer-version"><i></i> Writer <b>0.3 Beta</b></span>
-      <span class="version-pill engine-version"><i></i> Engine <b>0.3 Beta</b></span>
+      <span class="version-pill writer-version"><i></i> Writer <b>0.4 Beta</b></span>
+      <span class="version-pill engine-version"><i></i> Engine <b>0.4 Beta</b></span>
     </div>
 
     <div class="topbar-status"><span class="status-dot"></span><span>محیط آزمایشی</span></div>
@@ -49,6 +49,19 @@
               <option value="12">۱۲</option><option value="14" selected>۱۴</option><option value="16">۱۶</option><option value="18">۱۸</option><option value="24">۲۴</option><option value="32">۳۲</option>
             </select>
           </label>
+          <span class="toolbar-divider"></span>
+          <div class="paragraph-controls" role="group" aria-label="قالب‌بندی پاراگراف">
+            <button class="paragraph-button" id="alignRightButton" type="button" aria-label="تراز راست" title="تراز راست" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M8 9h12M4 13h16M8 17h12M4 21h16"/></svg></button>
+            <button class="paragraph-button" id="alignCenterButton" type="button" aria-label="وسط‌چین" title="وسط‌چین" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M7 9h10M4 13h16M7 17h10M4 21h16"/></svg></button>
+            <button class="paragraph-button" id="alignLeftButton" type="button" aria-label="تراز چپ" title="تراز چپ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 9h12M4 13h16M4 17h12M4 21h16"/></svg></button>
+            <button class="paragraph-button" id="alignJustifyButton" type="button" aria-label="تراز دوطرفه" title="تراز دوطرفه" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 9h16M4 13h16M4 17h16M4 21h16"/></svg></button>
+            <span class="toolbar-divider"></span>
+            <label class="line-height-control" for="lineHeightSelect">فاصله خطوط
+              <select id="lineHeightSelect" aria-label="فاصله خطوط">
+                <option value="1.5">۱٫۵</option><option value="1.75">۱٫۷۵</option><option value="2" selected>۲</option><option value="2.25">۲٫۲۵</option><option value="2.5">۲٫۵</option><option value="3">۳</option>
+              </select>
+            </label>
+          </div>
           <span class="toolbar-divider"></span>
           <div class="color-picker-wrap" data-picker="textColorPicker"><button class="color-control picker-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="color-control-icon">A</span><span>رنگ متن</span><i class="picker-trigger-swatch" style="--swatch:#292a25"></i></button><section class="color-popover" role="dialog" aria-label="انتخاب رنگ متن" hidden><div class="picker-head"><b>انتخاب رنگ</b><button class="picker-close" type="button">×</button></div><div class="color-plane" tabindex="0"><i class="color-plane-cursor"></i></div><label class="hue-label">طیف رنگ<input class="hue-slider" type="range" min="0" max="360" value="45"></label><div class="color-inputs"><label>HEX<input class="hex-input" value="#292a25" maxlength="7" dir="ltr"></label><label>RGB<input class="rgb-input" value="rgb(41, 42, 37)" dir="ltr"></label></div><div class="picker-preview-row"><i class="picker-preview" style="--swatch:#292a25"></i><code class="picker-preview-value">#292a25</code></div><div class="recent-colors-head"><b>رنگ‌های اخیر</b><button class="save-color-button" type="button">+ افزودن رنگ</button></div><div class="recent-colors"></div><div class="picker-actions"><button class="picker-cancel" type="button">لغو</button><button class="picker-apply" type="button">اعمال رنگ</button></div></section></div><div class="color-picker-wrap" data-picker="highlightColorPicker"><button class="color-control picker-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="highlight-swatch">▰</span><span>هایلایت</span><i class="picker-trigger-swatch" style="--swatch:#fff1a8"></i></button><section class="color-popover" role="dialog" aria-label="انتخاب هایلایت" hidden><div class="picker-head"><b>انتخاب رنگ</b><button class="picker-close" type="button">×</button></div><div class="color-plane" tabindex="0"><i class="color-plane-cursor"></i></div><label class="hue-label">طیف رنگ<input class="hue-slider" type="range" min="0" max="360" value="45"></label><div class="color-inputs"><label>HEX<input class="hex-input" value="#fff1a8" maxlength="7" dir="ltr"></label><label>RGB<input class="rgb-input" value="rgb(41, 42, 37)" dir="ltr"></label></div><div class="picker-preview-row"><i class="picker-preview" style="--swatch:#fff1a8"></i><code class="picker-preview-value">#fff1a8</code></div><div class="recent-colors-head"><b>رنگ‌های اخیر</b><button class="save-color-button" type="button">+ افزودن رنگ</button></div><div class="recent-colors"></div><div class="picker-actions"><button class="picker-cancel" type="button">لغو</button><button class="picker-apply" type="button">اعمال رنگ</button></div></section></div>
         </div>
