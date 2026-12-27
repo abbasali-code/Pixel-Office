@@ -170,12 +170,29 @@
     editor.focus();
     selection.removeAllRanges();
 
-    if (anchorNode && focusNode && typeof selection.setBaseAndExtent === "function") {
-      const anchorOffset = Math.min(state.anchorOffset, anchorNode.nodeType === Node.TEXT_NODE
-        ? anchorNode.nodeValue.length : anchorNode.childNodes.length);
-      const focusOffset = Math.min(state.focusOffset, focusNode.nodeType === Node.TEXT_NODE
-        ? focusNode.nodeValue.length : focusNode.childNodes.length);
-      selection.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
+    if (anchorNode && focusNode) {
+      const getMaxOffset = node => node.nodeType === Node.TEXT_NODE
+        ? (node.nodeValue || "").length
+        : node.childNodes.length;
+      const anchorOffset = Math.min(state.anchorOffset, getMaxOffset(anchorNode));
+      const focusOffset = Math.min(state.focusOffset, getMaxOffset(focusNode));
+
+      try {
+        if (typeof selection.setBaseAndExtent === "function") {
+          selection.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
+        } else {
+          const range = document.createRange();
+          range.setStart(anchorNode, anchorOffset);
+          range.setEnd(focusNode, focusOffset);
+          selection.addRange(range);
+        }
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(editor);
+        range.collapse(false);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
     } else {
       const range = document.createRange();
       range.selectNodeContents(editor);
@@ -235,6 +252,12 @@
     if (isRestoringHistory || isProgrammaticInput) return;
 
     const type = event.inputType || "";
+    if (type === "historyUndo" || type === "historyRedo") {
+      event.preventDefault();
+      if (type === "historyUndo") undo();
+      else redo();
+      return;
+    }
     const selection = window.getSelection();
     const hasSelectedText = Boolean(
       selection && !selection.isCollapsed &&
@@ -277,7 +300,7 @@
     if (type === "insertFromPaste" || type === "insertFromDrop") {
       pushHistoryState(after);
     } else if (type === "insertParagraph" || type === "insertLineBreak") {
-      pushHistoryState(before);
+      pushHistoryState(after);
     } else if (/\s/u.test(inserted)) {
       // A plain space commits the word that existed immediately before it.
       // If a browser inserts a whole phrase at once, keep that insertion as one step.
@@ -293,6 +316,7 @@
     lastObservedState = after;
     inputStartState = null;
     updateHistoryButtons();
+    updateListButtonStates();
   }
 
   undoButton.addEventListener("mousedown", event => event.preventDefault());
@@ -301,7 +325,12 @@
   redoButton.addEventListener("click", redo);
 
   document.addEventListener("keydown", event => {
-    if (document.activeElement !== editor && !editor.contains(document.activeElement)) return;
+    const activeElement = document.activeElement;
+    const editorContext = activeElement === editor ||
+      editor.contains(activeElement) ||
+      Boolean(activeElement && activeElement.closest &&
+        (activeElement.closest(".editor-toolbar") || activeElement.closest(".topbar-history")));
+    if (!editorContext) return;
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
 
     const key = event.key.toLowerCase();
@@ -319,13 +348,17 @@
     if (!selection || !selection.rangeCount) return;
 
     const range = selection.getRangeAt(0);
-    if (editor.contains(selection.anchorNode) && editor.contains(selection.focusNode)) {
+    const anchorInside = selection.anchorNode === editor || editor.contains(selection.anchorNode);
+    const focusInside = selection.focusNode === editor || editor.contains(selection.focusNode);
+    if (anchorInside && focusInside) {
       savedRange = range.cloneRange();
     }
   }
 
   function restoreSelection() {
-    if (!savedRange || !editor.contains(savedRange.commonAncestorContainer)) {
+    const rangeRoot = savedRange && savedRange.commonAncestorContainer;
+    const rangeInside = rangeRoot === editor || (rangeRoot && editor.contains(rangeRoot));
+    if (!savedRange || !rangeInside) {
       editor.focus();
       return false;
     }
@@ -479,12 +512,17 @@
 
   function currentListItem() {
     const selection = window.getSelection();
-    if (!selection || !selection.rangeCount || !selection.anchorNode) return null;
-    let node = selection.anchorNode;
-    if (node.nodeType === Node.TEXT_NODE) node = node.parentElement;
-    if (!node || node === editor) return null;
-    const item = node.closest ? node.closest("li") : null;
-    return item && editor.contains(item) ? item : null;
+    if (!selection || !selection.rangeCount) return null;
+
+    const candidates = [selection.focusNode, selection.anchorNode];
+    for (let node of candidates) {
+      if (!node) continue;
+      if (node.nodeType === Node.TEXT_NODE) node = node.parentElement;
+      if (!node || node === editor) continue;
+      const item = node.closest ? node.closest("li") : null;
+      if (item && editor.contains(item)) return item;
+    }
+    return null;
   }
 
   function updateListButtonStates() {
@@ -515,19 +553,85 @@
     editor.focus();
   }
 
+  function indentCurrentListItem(item) {
+    const sourceList = item.parentElement;
+    if (!sourceList || !["UL", "OL"].includes(sourceList.tagName)) return false;
+
+    const previousItem = item.previousElementSibling;
+    if (!previousItem || previousItem.tagName !== "LI") return false;
+
+    let nestedList = Array.from(previousItem.children)
+      .find(child => child.tagName === sourceList.tagName);
+
+    if (!nestedList) {
+      nestedList = document.createElement(sourceList.tagName.toLowerCase());
+      if (sourceList.tagName === "OL" && sourceList.hasAttribute("type")) {
+        nestedList.setAttribute("type", sourceList.getAttribute("type"));
+      }
+      previousItem.appendChild(nestedList);
+    }
+
+    nestedList.appendChild(item);
+    return true;
+  }
+
+  function outdentCurrentListItem(item) {
+    const nestedList = item.parentElement;
+    const parentItem = nestedList && nestedList.parentElement;
+    const outerList = parentItem && parentItem.parentElement;
+
+    if (!nestedList || !parentItem || parentItem.tagName !== "LI" ||
+        !outerList || !["UL", "OL"].includes(outerList.tagName)) {
+      return false;
+    }
+
+    outerList.insertBefore(item, parentItem.nextSibling);
+    if (!nestedList.querySelector("li")) nestedList.remove();
+    return true;
+  }
+
+  function runIndentCommand(direction) {
+    restoreSelection();
+    const selection = window.getSelection();
+    if (!selection || !selection.rangeCount) return;
+
+    const item = currentListItem();
+    if (selection.isCollapsed && item) {
+      commitCurrentState();
+      const changed = direction === "indent"
+        ? indentCurrentListItem(item)
+        : outdentCurrentListItem(item);
+
+      if (changed) {
+        rememberSelection();
+        saveHistory();
+      } else {
+        lastObservedState = captureEditorState();
+        inputStartState = null;
+        updateHistoryButtons();
+      }
+
+      updateListButtonStates();
+      editor.focus();
+      return;
+    }
+
+    runParagraphCommand(direction);
+  }
+
   [bulletListButton, numberedListButton, outdentButton, indentButton].forEach(button => {
     button.addEventListener("mousedown", event => event.preventDefault());
   });
   bulletListButton.addEventListener("click", () => runParagraphCommand("insertUnorderedList"));
   numberedListButton.addEventListener("click", () => runParagraphCommand("insertOrderedList"));
-  outdentButton.addEventListener("click", () => runParagraphCommand("outdent"));
-  indentButton.addEventListener("click", () => runParagraphCommand("indent"));
+  outdentButton.addEventListener("click", () => runIndentCommand("outdent"));
+  indentButton.addEventListener("click", () => runIndentCommand("indent"));
 
   editor.addEventListener("keydown", event => {
     if (event.key !== "Tab" || !currentListItem()) return;
     event.preventDefault();
     rememberSelection();
-    runParagraphCommand(event.shiftKey ? "outdent" : "indent");
+    runIndentCommand(event.shiftKey ? "outdent" : "indent");
   });
 
   lineHeightSelect.addEventListener("mousedown", rememberSelection);
