@@ -483,3 +483,240 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   fill: currentColor;
   stroke: none;
 }
+
+
+/* Pixel Writer — full-width Word-style workspace */
+html, body {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.writer-topbar {
+  position: relative;
+  z-index: 20;
+  flex: 0 0 auto;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  padding-inline: clamp(14px, 2.2vw, 36px);
+}
+.workspace {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 13px clamp(12px, 1.8vw, 28px) 8px;
+  gap: 10px;
+}
+.document-heading {
+  flex: 0 0 auto;
+  margin: 0;
+  padding-inline: 3px;
+}
+.editor-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  border-radius: 12px;
+}
+.editor-toolbar {
+  position: relative;
+  z-index: 5;
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  padding: 12px clamp(12px, 1.5vw, 22px);
+  overflow: visible;
+  border-radius: 12px 12px 0 0;
+}
+.editor-toolbar .format-controls {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.editor-toolbar .toolbar-divider {
+  flex: 0 0 1px;
+  height: 25px;
+  margin-inline: 3px;
+}
+.editor-toolbar .paragraph-controls,
+.editor-toolbar .list-controls,
+.editor-toolbar .direction-controls {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+.editor-toolbar .color-picker-wrap {
+  z-index: 10;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.editor-toolbar .picker-trigger {
+  min-height: 36px;
+  padding-inline: 10px;
+  font-size: 10px;
+}
+.editor-toolbar .font-size-control,
+.editor-toolbar .line-height-control {
+  min-height: 36px;
+  padding-inline: 9px;
+  border: 1px solid #eeede7;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 10px;
+}
+.paper-stage {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: auto;
+  background: #f0f0ec;
+  overscroll-behavior: contain;
+}
+.paper {
+  width: 100%;
+  max-width: none;
+  min-height: max(100%, calc(100dvh - 350px));
+  margin: 0;
+  padding: 44px clamp(24px, 5vw, 84px) 72px;
+  box-shadow: none;
+}
+.writing-area {
+  min-height: max(700px, calc(100dvh - 410px));
+}
+.paper-page-number {
+  position: sticky;
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  bottom: auto;
+}
+.writer-footer {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding-inline: 3px;
+}
+
+/* Keep controls inside the viewport on touch screens and narrow windows. */
+@media (max-width: 900px), (pointer: coarse) {
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .writer-topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .workspace {
+    display: flex;
+    width: 100%;
+    min-height: calc(100svh - 104px);
+    padding: 10px 0 8px;
+    gap: 9px;
+  }
+  .document-heading {
+    margin-inline: 12px;
+  }
+  .editor-shell {
+    flex: 1 0 auto;
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .editor-toolbar {
+    padding: 10px 12px;
+    border-radius: 0;
+  }
+  .editor-toolbar .format-controls {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .editor-toolbar .format-controls > .toolbar-divider {
+    display: none;
+  }
+  .editor-toolbar .paragraph-controls,
+  .editor-toolbar .list-controls {
+    justify-content: flex-start;
+  }
+  .editor-toolbar .color-picker-wrap {
+    flex: 1 1 145px;
+  }
+  .editor-toolbar .picker-trigger {
+    width: 100%;
+    justify-content: center;
+  }
+  .paper-stage {
+    min-height: 65svh;
+    padding: 0;
+  }
+  .paper {
+    min-height: 65svh;
+    padding: 34px 20px 60px;
+  }
+  .writing-area {
+    min-height: 58svh;
+  }
+  .paper-page-number {
+    margin-top: 18px;
+  }
+  .writer-footer {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 480px) {
+  .workspace {
+    padding-top: 8px;
+  }
+  .document-heading h1 {
+    font-size: 15px;
+  }
+  .document-meta {
+    font-size: 8px;
+  }
+  .editor-toolbar {
+    padding: 9px 8px;
+  }
+  .editor-toolbar .format-controls {
+    gap: 5px;
+  }
+  .editor-toolbar .paragraph-controls,
+  .editor-toolbar .list-controls {
+    flex-wrap: wrap;
+  }
+  .editor-toolbar .color-picker-wrap {
+    flex-basis: calc(50% - 4px);
+  }
+  .paper {
+    padding-inline: 16px;
+  }
+}
