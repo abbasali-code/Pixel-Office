@@ -324,3 +324,19 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .direction-button span { display: none; }
   .direction-button svg { width: 20px; height: 20px; }
 }
+
+
+/* Mobile fallback: hide direction captions even in embedded webviews with a wide layout viewport. */
+@media screen and (max-width: 900px), (pointer: coarse) {
+  .editor-toolbar .direction-label { display: none !important; }
+  .editor-toolbar .direction-button span { display: none !important; }
+  .editor-toolbar .direction-button {
+    width: 44px !important;
+    min-width: 44px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    justify-content: center;
+  }
+  .editor-toolbar .direction-button svg { width: 20px; height: 20px; }
+}
