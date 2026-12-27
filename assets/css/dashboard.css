@@ -330,3 +330,73 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* Recent documents — Pixel Writer local IndexedDB */
+.recent-file-list {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+}
+.recent-file-list[hidden] { display: none; }
+.recent-file-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border: 1px solid #eeece4;
+  border-radius: 12px;
+  background: #fffefa;
+  transition: border-color .16s, background .16s, transform .16s;
+}
+.recent-file-item:hover {
+  border-color: #e4d39e;
+  background: #fffdf6;
+  transform: translateY(-1px);
+}
+.recent-file-icon {
+  display: grid;
+  width: 39px;
+  height: 43px;
+  flex: 0 0 39px;
+  place-items: center;
+  border: 1px solid #f0e2bd;
+  border-radius: 9px;
+  background: #fff4d6;
+  color: #94701b;
+  font-size: 15px;
+  font-weight: 850;
+}
+.recent-file-details {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 4px;
+}
+.recent-file-title {
+  overflow: hidden;
+  color: #33332d;
+  font-size: 11px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-file-meta {
+  overflow: hidden;
+  color: #95948a;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-file-open {
+  flex: 0 0 auto;
+  color: #98751e;
+  font-size: 9px;
+  font-weight: 750;
+}
+#recentFilesEmpty[hidden] { display: none; }
+@media (max-width: 680px) {
+  .recent-file-item { padding: 10px; }
+  .recent-file-open { font-size: 8px; }
+}
