@@ -946,3 +946,43 @@ body {
   .document-actions { gap: 6px; }
   .document-action { padding-inline: 9px; font-size: 9px; }
 }
+
+
+/* Pixel Writer 0.9 — document deletion controls */
+.recent-documents-list {
+  max-height: 330px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d7c58d transparent;
+}
+.recent-document-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+}
+.recent-document-row .recent-document-item {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.recent-document-delete {
+  display: grid;
+  width: 31px;
+  height: 34px;
+  flex: 0 0 31px;
+  place-items: center;
+  border: 1px solid #eee5e0;
+  border-radius: 8px;
+  background: #fff;
+  color: #aa756b;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .16s, border-color .16s, color .16s;
+}
+.recent-document-delete:hover {
+  border-color: #e7c7c0;
+  background: #fff7f5;
+  color: #a44f42;
+}
