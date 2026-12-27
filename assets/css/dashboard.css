@@ -416,3 +416,74 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 @media (max-width: 520px) {
   .recent-panel-actions { gap: 10px; }
 }
+
+
+/* Pixel Office 0.9 — fixed recent-files panel with independent scrolling */
+.bottom-grid {
+  align-items: start;
+}
+.recent-panel {
+  display: flex;
+  height: 255px;
+  min-height: 255px;
+  flex-direction: column;
+  overflow: hidden;
+}
+.recent-panel .panel-heading {
+  flex: 0 0 auto;
+}
+.recent-panel .empty-state {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.recent-file-list {
+  min-height: 0;
+  max-height: none;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d7c58d transparent;
+  padding: 8px 3px 2px 0;
+}
+.recent-file-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+}
+.recent-file-row .recent-file-item {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.recent-file-delete {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  flex: 0 0 35px;
+  place-items: center;
+  border: 1px solid #eee5e0;
+  border-radius: 9px;
+  background: #fff;
+  color: #aa756b;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .16s, border-color .16s, color .16s;
+}
+.recent-file-delete:hover {
+  border-color: #e7c7c0;
+  background: #fff7f5;
+  color: #a44f42;
+}
+.recent-file-delete:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+.storage-panel {
+  align-self: start;
+}
+@media (max-width: 680px) {
+  .recent-file-row { gap: 5px; }
+  .recent-file-delete { width: 34px; height: 36px; flex-basis: 34px; }
+}
