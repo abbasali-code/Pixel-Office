@@ -1290,6 +1290,7 @@
         deleteButton.className = "recent-document-delete";
         deleteButton.type = "button";
         deleteButton.dataset.deleteDocumentId = record.id;
+        deleteButton.dataset.documentTitle = record.title || "بدون عنوان";
         deleteButton.setAttribute("aria-label", "حذف سند " + (record.title || "بدون عنوان"));
         deleteButton.title = "حذف سند";
         deleteButton.textContent = "×";
@@ -1305,8 +1306,9 @@
     }
   }
 
-  async function deleteDocumentById(id) {
+  async function deleteDocumentById(id, title) {
     if (!documentStorageReady || !documentDatabase || !id) return;
+    if (!window.confirm("سند «" + (title || "بدون عنوان") + "» از این مرورگر حذف شود؟")) return;
 
     try {
       const record = await readDocumentById(documentDatabase, id);
@@ -1314,9 +1316,6 @@
         await renderRecentDocuments();
         return;
       }
-
-      const title = record.title || "بدون عنوان";
-      if (!window.confirm("سند «" + title + "» از این مرورگر حذف شود؟")) return;
 
       const deletingActiveDocument = id === activeDocumentId;
       if (deletingActiveDocument) {
@@ -1551,7 +1550,7 @@
     if (deleteButton) {
       event.preventDefault();
       event.stopPropagation();
-      deleteDocumentById(deleteButton.dataset.deleteDocumentId);
+      deleteDocumentById(deleteButton.dataset.deleteDocumentId, deleteButton.dataset.documentTitle);
       return;
     }
 
