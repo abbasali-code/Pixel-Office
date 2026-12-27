@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f3">
-  <meta name="description" content="Pixel Writer 0.7 Beta — Auto Save & Document Title — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
+  <meta name="description" content="Pixel Writer 0.8 Beta — Multiple Local Documents — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
   <link rel="preload" href="../../assets/fonts/estedad/Estedad-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/css/fonts.css">
-  <link rel="stylesheet" href="./css/writer.css?v=20261227-writer-07-document">
+  <link rel="stylesheet" href="./css/writer.css?v=20261227-writer-08-multidoc">
   <title>Pixel Writer | Pixel Office</title>
 </head>
 <body>
@@ -25,8 +25,8 @@
     </div>
 
     <div class="version-group" aria-label="نسخه‌های نرم‌افزار">
-      <span class="version-pill writer-version"><i></i> Writer <b>0.7 Beta</b></span>
-      <span class="version-pill engine-version"><i></i> Engine <b>0.7 Beta</b></span>
+      <span class="version-pill writer-version"><i></i> Writer <b>0.8 Beta</b></span>
+      <span class="version-pill engine-version"><i></i> Engine <b>0.8 Beta</b></span>
     </div>
 
     <div class="topbar-status"><span class="status-dot"></span><span>محیط آزمایشی</span></div>
@@ -48,6 +48,25 @@
           aria-label="نام سند؛ برای تغییر، اینجا بنویس"
           title="برای تغییر نام سند کلیک کن"
         >
+      </div>
+      <div class="document-actions" aria-label="مدیریت سندها">
+        <button class="document-action document-action-primary" id="newDocumentButton" type="button">
+          <span aria-hidden="true">+</span> سند جدید
+        </button>
+        <div class="recent-documents-wrap">
+          <button class="document-action" id="recentDocumentsButton" type="button" aria-expanded="false" aria-controls="recentDocumentsPopover">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="18" cy="18" r="3"/></svg>
+            سندهای اخیر
+          </button>
+          <section class="recent-documents-popover" id="recentDocumentsPopover" role="dialog" aria-label="ده سند اخیر" hidden>
+            <div class="recent-documents-header">
+              <strong>۱۰ سند آخر</strong>
+              <span>ذخیره‌شده در همین مرورگر</span>
+            </div>
+            <div class="recent-documents-list" id="recentDocumentsList"></div>
+            <p class="recent-documents-empty" id="recentDocumentsEmpty" hidden>هنوز سند دیگری ساخته نشده.</p>
+          </section>
+        </div>
       </div>
       <div class="document-meta" aria-label="وضعیت ذخیره‌سازی سند">
         <span class="page-indicator">سند محلی</span>
@@ -141,6 +160,6 @@
     </footer>
   </main>
 
-  <script src="./js/writer.js?v=20261227-writer-07-document2" defer></script>
+  <script src="./js/writer.js?v=20261227-writer-08-multidoc" defer></script>
 </body>
 </html>
