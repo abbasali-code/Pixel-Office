@@ -22,7 +22,6 @@
   const HISTORY_LIMIT = 100;
   let history = [];
   let historyIndex = -1;
-  let historyTimer = null;
 
   function updateHistoryButtons() {
     undoButton.disabled = historyIndex <= 0;
@@ -55,9 +54,8 @@
     updateHistoryButtons();
   }
 
+  // Finish the word currently being typed before moving through history.
   function flushHistory() {
-    window.clearTimeout(historyTimer);
-    historyTimer = null;
     saveHistory();
   }
 
@@ -309,10 +307,18 @@
   });
   document.addEventListener("selectionchange", rememberSelection);
   editor.addEventListener("mouseup", rememberSelection);
-  editor.addEventListener("input", () => {
+  editor.addEventListener("input", (event) => {
     rememberSelection();
-    window.clearTimeout(historyTimer);
-    historyTimer = window.setTimeout(saveHistory, 180);
+
+    // Create one history step per completed word, not per pause between keystrokes.
+    // Whitespace and line breaks mark the end of a word; pasted text is one step.
+    const isWordBoundary =
+      (event.inputType === "insertText" && typeof event.data === "string" && /\s/.test(event.data)) ||
+      event.inputType === "insertParagraph" ||
+      event.inputType === "insertLineBreak" ||
+      event.inputType === "insertFromPaste";
+
+    if (isWordBoundary) saveHistory();
   });
 
   rtlButton.addEventListener("click", () => setDirection("rtl"));
@@ -322,6 +328,7 @@
     event.preventDefault();
     const text = (event.clipboardData || window.clipboardData).getData("text/plain");
     document.execCommand("insertText", false, text);
+    saveHistory();
   });
 
   saveHistory();
