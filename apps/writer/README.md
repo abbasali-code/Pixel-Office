@@ -6,8 +6,8 @@
 
 یک محیط نوشتن ساده، سبک و راست‌چین؛ در حال توسعه به‌عنوان بخشی از Pixel Office.
 
-[![Version](https://img.shields.io/badge/Writer-0.4%20Beta-F2D36B?style=flat-square)](./)
-[![Engine](https://img.shields.io/badge/Engine-0.4%20Beta-64748B?style=flat-square)](./)
+[![Version](https://img.shields.io/badge/Writer-0.5%20Beta-F2D36B?style=flat-square)](./)
+[![Engine](https://img.shields.io/badge/Engine-0.5%20Beta-64748B?style=flat-square)](./)
 [![Status](https://img.shields.io/badge/Status-Beta-E8B84A?style=flat-square)](./)
 
 [اجرای Pixel Writer](https://abbasali-code.github.io/Pixel-Office/apps/writer/) · [مخزن Pixel Office](https://github.com/abbasali-code/Pixel-Office)
@@ -45,6 +45,15 @@ writer/
 ```
 
 ## 📚 تاریخچه نسخه‌ها
+
+### ↩️ 0.5 Beta — Undo & Redo
+**نوع انتشار:** قابلیت جدید
+
+- اضافه‌شدن بازگردانی تغییرات با دکمه و میانبر `Ctrl + Z`
+- اضافه‌شدن انجام دوباره با دکمه و میانبر `Ctrl + Y` یا `Ctrl + Shift + Z`
+- نگهداری تاریخچه تا ۱۰۰ وضعیت اخیر متن و قالب‌بندی
+- فعال و غیرفعال‌شدن خودکار دکمه‌ها بر اساس وضعیت تاریخچه
+
 
 تغییرات از جدید به قدیم نوشته می‌شوند. هر نسخه یک بخش مستقل دارد تا مرور تاریخچه ساده و قابل پیگیری باشد.
 
