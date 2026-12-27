@@ -18,6 +18,10 @@
       </a>
       <span class="brand-mark">P</span>
       <div class="brand-name"><strong>Pixel Writer</strong><span>Pixel Office</span></div>
+      <div class="topbar-history" role="group" aria-label="تاریخچه ویرایش">
+        <button class="history-button" id="undoButton" type="button" aria-label="بازگردانی" title="بازگردانی (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2"/></svg></button>
+        <button class="history-button" id="redoButton" type="button" aria-label="انجام دوباره" title="انجام دوباره (Ctrl+Y)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5m5 5H10a6 6 0 0 0 0 12h2"/></svg></button>
+      </div>
     </div>
 
     <div class="version-group" aria-label="نسخه‌های نرم‌افزار">
@@ -40,9 +44,6 @@
     <section class="editor-shell" aria-label="محیط نوشتن">
       <div class="editor-toolbar">
         <div class="format-controls" role="group" aria-label="قالب‌بندی متن">
-          <button class="format-button history-button" id="undoButton" type="button" aria-label="بازگردانی" title="بازگردانی (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2"/></svg></button>
-          <button class="format-button history-button" id="redoButton" type="button" aria-label="انجام دوباره" title="انجام دوباره (Ctrl+Y)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5m5 5H10a6 6 0 0 0 0 12h2"/></svg></button>
-          <span class="toolbar-divider"></span>
           <button class="format-button" id="boldButton" type="button" aria-label="ضخیم" aria-pressed="false" title="ضخیم (Ctrl+B)"><strong>B</strong></button>
           <button class="format-button italic-button" id="italicButton" type="button" aria-label="مورب" aria-pressed="false" title="مورب (Ctrl+I)"><em>I</em></button>
           <button class="format-button underline-button" id="underlineButton" type="button" aria-label="زیرخط" aria-pressed="false" title="زیرخط (Ctrl+U)"><u>U</u></button>
