@@ -472,3 +472,14 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 @media (max-width: 390px) {
   .list-button { width: 35px; min-width: 35px; height: 36px; min-height: 36px; }
 }
+
+
+/* Pixel Writer 0.6 Beta — list controls polish */
+.writing-area li > ul,
+.writing-area li > ol {
+  margin-block: .2em;
+}
+.list-button svg circle {
+  fill: currentColor;
+  stroke: none;
+}
