@@ -170,3 +170,142 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .line-height-control{display:flex;align-items:center;gap:5px;padding:0 4px;color:#77776d;font-size:9px;white-space:nowrap}
 .line-height-control select{min-width:52px;height:29px;padding:0 5px;border:1px solid #e8e6dc;border-radius:6px;background:#fff;color:#37372f;font:inherit;cursor:pointer}
 @media(max-width:680px){.paragraph-controls{max-width:100%;flex-wrap:wrap}.paragraph-button{width:28px}.line-height-control{padding-inline:2px}}
+
+
+/* Mobile layout refinement — Pixel Writer 0.4 Beta */
+@media (max-width: 680px) {
+  .writer-topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 9px 12px;
+  }
+  .topbar-status { gap: 0; }
+  .topbar-status > span:last-child { display: none; }
+  .brand-mark { width: 33px; height: 33px; border-radius: 10px; }
+  .version-group { gap: 6px; }
+  .version-pill { padding: 5px 7px; }
+
+  .workspace { padding: 15px 8px 10px; }
+  .document-heading { align-items: center; margin: 0 3px 11px; }
+  .document-heading h1 { font-size: 16px; }
+  .document-meta { gap: 6px; }
+
+  .editor-shell { border-radius: 12px; }
+  .editor-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 9px;
+    padding: 10px;
+  }
+  .format-controls {
+    display: flex;
+    width: 100%;
+    max-width: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px;
+  }
+  .format-button, .paragraph-button {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+  }
+  .format-button svg, .paragraph-button svg { width: 17px; height: 17px; }
+  .toolbar-divider { display: none; }
+  .font-size-control, .line-height-control {
+    min-height: 36px;
+    padding: 0 7px;
+    border: 1px solid #e8e6dc;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 10px;
+  }
+  .font-size-control select, .line-height-control select {
+    min-width: 54px;
+    height: 32px;
+    font-size: 11px;
+  }
+  .paragraph-controls {
+    display: flex;
+    width: 100%;
+    max-width: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px;
+  }
+  .color-picker-wrap { flex: 1 1 125px; }
+  .picker-trigger {
+    display: flex;
+    width: 100%;
+    min-height: 38px;
+    justify-content: center;
+    font-size: 10px;
+  }
+
+  .direction-label { display: none; }
+  .direction-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+    padding: 4px;
+  }
+  .direction-button {
+    min-height: 40px;
+    justify-content: center;
+    font-size: 11px;
+  }
+
+  .paper-stage {
+    min-height: 68svh;
+    padding: 9px 7px 14px;
+  }
+  .paper {
+    width: 100%;
+    min-height: 72svh;
+    padding: 35px 19px 55px;
+  }
+  .writing-area {
+    min-height: 64svh;
+    font-size: 14px;
+    line-height: 2;
+  }
+  .paper-page-number { bottom: 17px; }
+  .writer-footer { gap: 7px 12px; padding: 10px 3px; font-size: 9px; }
+  .writer-footer > span { min-width: 0; }
+  #directionStatus { width: 100%; }
+  
+  /* A reachable bottom sheet is easier to use than a tiny anchored popover. */
+  .color-popover {
+    position: fixed;
+    top: auto;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 10px;
+    width: auto;
+    max-width: 440px;
+    max-height: min(82svh, 570px);
+    margin-inline: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 16px;
+    transform-origin: bottom center;
+  }
+  .color-plane { height: 125px; }
+}
+@media (max-width: 390px) {
+  .writer-topbar { padding-inline: 9px; }
+  .brand-name strong { font-size: 11px; }
+  .version-pill { gap: 4px; padding-inline: 5px; font-size: 8px; }
+  .version-pill b { font-size: 8px; }
+  .workspace { padding-inline: 5px; }
+  .editor-toolbar { padding: 8px; gap: 8px; }
+  .format-controls { gap: 4px; }
+  .format-button, .paragraph-button { width: 35px; min-width: 35px; height: 36px; min-height: 36px; }
+  .paper { padding-inline: 15px; }
+  .document-meta { font-size: 8px; }
+}
