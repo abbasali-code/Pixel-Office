@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f3">
-  <meta name="description" content="Pixel Writer 0.6 Beta — Lists & Indentation — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
+  <meta name="description" content="Pixel Writer 0.7 Beta — Auto Save & Document Title — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
   <link rel="preload" href="../../assets/fonts/estedad/Estedad-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/css/fonts.css">
-  <link rel="stylesheet" href="./css/writer.css?v=20261227-writer-06-fullscreen1">
+  <link rel="stylesheet" href="./css/writer.css?v=20261227-writer-07-document">
   <title>Pixel Writer | Pixel Office</title>
 </head>
 <body>
@@ -25,8 +25,8 @@
     </div>
 
     <div class="version-group" aria-label="نسخه‌های نرم‌افزار">
-      <span class="version-pill writer-version"><i></i> Writer <b>0.6 Beta</b></span>
-      <span class="version-pill engine-version"><i></i> Engine <b>0.6 Beta</b></span>
+      <span class="version-pill writer-version"><i></i> Writer <b>0.7 Beta</b></span>
+      <span class="version-pill engine-version"><i></i> Engine <b>0.7 Beta</b></span>
     </div>
 
     <div class="topbar-status"><span class="status-dot"></span><span>محیط آزمایشی</span></div>
@@ -34,11 +34,27 @@
 
   <main class="workspace">
     <section class="document-heading" aria-label="مشخصات سند">
-      <div>
-        <span class="eyebrow">سند جدید</span>
-        <h1>بدون عنوان</h1>
+      <div class="document-title-group">
+        <span class="eyebrow">عنوان سند</span>
+        <input
+          class="document-title-input"
+          id="documentTitle"
+          type="text"
+          value="بدون عنوان"
+          maxlength="120"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="نام سند؛ برای تغییر، اینجا بنویس"
+          title="برای تغییر نام سند کلیک کن"
+        >
       </div>
-      <div class="document-meta"><span class="page-indicator">صفحه ۱</span><span class="meta-separator"></span><span>سند خالی</span></div>
+      <div class="document-meta" aria-label="وضعیت ذخیره‌سازی سند">
+        <span class="page-indicator">سند محلی</span>
+        <span class="save-state" id="documentSaveStatus" data-state="loading" role="status" aria-live="polite">
+          <i aria-hidden="true"></i><span>در حال آماده‌سازی ذخیره‌سازی…</span>
+        </span>
+        <span class="last-edited" id="documentLastEdited">هنوز ویرایشی انجام نشده</span>
+      </div>
     </section>
 
     <section class="editor-shell" aria-label="محیط نوشتن">
@@ -124,6 +140,6 @@
     </footer>
   </main>
 
-  <script src="./js/writer.js?v=20261227-writer-06-colorfix3" defer></script>
+  <script src="./js/writer.js?v=20261227-writer-07-document" defer></script>
 </body>
 </html>
