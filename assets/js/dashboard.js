@@ -18,6 +18,14 @@
   const WRITER_DB_VERSION = 1;
   const WRITER_STORE_NAME = "documents";
   let recentFilesLoading = false;
+  let documentsChannel = null;
+  try {
+    if ("BroadcastChannel" in window) {
+      documentsChannel = new BroadcastChannel("pixel-office-writer-documents");
+    }
+  } catch (error) {
+    console.warn("Pixel Office: cross-tab document notifications are unavailable.", error);
+  }
 
   function openWriterDatabase() {
     return new Promise((resolve, reject) => {
@@ -92,7 +100,8 @@
 
     const validDocuments = documents
       .filter(record => record && record.id && typeof record.html === "string")
-      .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+      .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0))
+      .slice(0, 10);
 
     if (!validDocuments.length) {
       recentFilesList.hidden = true;
@@ -109,7 +118,7 @@
     validDocuments.forEach(record => {
       const link = document.createElement("a");
       link.className = "recent-file-item";
-      link.href = "./apps/writer/index.html";
+      link.href = "./apps/writer/index.html?id=" + encodeURIComponent(record.id);
       link.setAttribute("aria-label", "بازکردن سند " + (record.title || "بدون عنوان"));
 
       const icon = document.createElement("span");
@@ -166,6 +175,9 @@
   loadRecentFiles();
   window.addEventListener("focus", loadRecentFiles);
   window.addEventListener("pageshow", loadRecentFiles);
+  documentsChannel?.addEventListener("message", event => {
+    if (event.data && event.data.type === "documents-updated") loadRecentFiles();
+  });
 
   const noResults = document.getElementById("noSearchResults");
   const appDialog = document.getElementById("appDialog");
@@ -236,7 +248,9 @@
   document.querySelectorAll("[data-app]").forEach((button) => {
     button.addEventListener("click", () => {
       if (button.dataset.app === "writer") {
-        window.location.href = "./apps/writer/index.html";
+        window.location.href = button.id === "createFirstDocument"
+          ? "./apps/writer/index.html?new=1"
+          : "./apps/writer/index.html";
         return;
       }
       const item = appInfo[button.dataset.app];
