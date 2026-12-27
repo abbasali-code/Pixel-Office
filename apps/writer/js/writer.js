@@ -1153,10 +1153,14 @@
     try {
       await operation;
       if (snapshot.id === activeDocumentId) {
-        lastEditedAt = snapshot.updatedAt;
-        updateLastEdited(lastEditedAt);
-        refreshBrowserDocumentTitle();
-        setDocumentSaveStatus("saved", "ذخیره شد");
+        if (!documentHasPendingChanges) {
+          lastEditedAt = snapshot.updatedAt;
+          updateLastEdited(lastEditedAt);
+          refreshBrowserDocumentTitle();
+          setDocumentSaveStatus("saved", "ذخیره شد");
+        } else {
+          setDocumentSaveStatus("pending", "در انتظار ذخیره خودکار…");
+        }
       }
       announceDocumentsUpdated();
       renderRecentDocuments();
@@ -1372,15 +1376,15 @@
       restoreDocumentSnapshot(initialDocument);
       setDocumentUrl(activeDocumentId);
 
-      documentObserver = new MutationObserver(() => {
-        scheduleDocumentSave();
-      });
-      observeDocumentChanges();
-
       documentTitleInput.disabled = false;
       editor.setAttribute("contenteditable", "true");
       editor.removeAttribute("aria-disabled");
       documentStorageReady = true;
+
+      documentObserver = new MutationObserver(() => {
+        scheduleDocumentSave();
+      });
+      observeDocumentChanges();
 
       if (warningMessage) setDocumentSaveStatus("warning", warningMessage);
       else setDocumentSaveStatus("saved", createRequested ? "سند جدید ساخته شد" : "سند بارگذاری شد");
