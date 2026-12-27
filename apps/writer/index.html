@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f3">
-  <meta name="description" content="Pixel Writer 0.1 Beta — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
+  <meta name="description" content="Pixel Writer 0.2 Beta — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
   <link rel="preload" href="../../assets/fonts/estedad/Estedad-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="./css/writer.css">
@@ -21,8 +21,8 @@
     </div>
 
     <div class="version-group" aria-label="نسخه‌های نرم‌افزار">
-      <span class="version-pill writer-version"><i></i> Writer <b>0.1 Beta</b></span>
-      <span class="version-pill engine-version"><i></i> Engine <b>0.1 Beta</b></span>
+      <span class="version-pill writer-version"><i></i> Writer <b>0.2 Beta</b></span>
+      <span class="version-pill engine-version"><i></i> Engine <b>0.2 Beta</b></span>
     </div>
 
     <div class="topbar-status"><span class="status-dot"></span><span>محیط آزمایشی</span></div>
@@ -39,7 +39,18 @@
 
     <section class="editor-shell" aria-label="محیط نوشتن">
       <div class="editor-toolbar">
-        <div class="toolbar-label"><span class="toolbar-mark">A</span><span>جهت نوشتار</span></div>
+        <div class="format-controls" role="group" aria-label="قالب‌بندی متن">
+          <button class="format-button" id="boldButton" type="button" aria-label="ضخیم" aria-pressed="false" title="ضخیم (Ctrl+B)"><strong>B</strong></button>
+          <button class="format-button italic-button" id="italicButton" type="button" aria-label="مورب" aria-pressed="false" title="مورب (Ctrl+I)"><em>I</em></button>
+          <button class="format-button underline-button" id="underlineButton" type="button" aria-label="زیرخط" aria-pressed="false" title="زیرخط (Ctrl+U)"><u>U</u></button>
+          <span class="toolbar-divider"></span>
+          <label class="font-size-control" for="fontSizeSelect">اندازه
+            <select id="fontSizeSelect" aria-label="اندازه فونت">
+              <option value="12">۱۲</option><option value="14" selected>۱۴</option><option value="16">۱۶</option><option value="18">۱۸</option><option value="24">۲۴</option><option value="32">۳۲</option>
+            </select>
+          </label>
+        </div>
+        <div class="toolbar-label direction-label"><span class="toolbar-mark">↔</span><span>جهت نوشتار</span></div>
         <div class="direction-controls" role="group" aria-label="انتخاب جهت نوشتار">
           <button class="direction-button is-active" id="rtlButton" type="button" aria-pressed="true" title="راست‌به‌چپ">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6H8a3 3 0 0 0 0 6h12M20 6l-4-4m4 4-4 4M4 18h16M4 14l-2 4 2 4"/></svg>

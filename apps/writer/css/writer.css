@@ -127,3 +127,21 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+
+/* Pixel Writer 0.2 Beta — text formatting toolbar */
+.format-controls { display:flex; align-items:center; gap:5px; padding:3px; border:1px solid #eeede7; border-radius:9px; background:#f8f8f5; }
+.format-button { display:grid; width:32px; height:31px; place-items:center; border:0; border-radius:7px; background:transparent; color:#626258; font-size:14px; cursor:pointer; }
+.format-button:hover { background:#fff; color:#282923; }
+.format-button.is-active { background:#fff5d9; color:#745817; box-shadow:0 1px 4px rgba(35,34,27,.08); }
+.italic-button { font-family:Georgia,serif; }
+.underline-button { font-family:Georgia,serif; }
+.toolbar-divider { width:1px; height:22px; margin:0 3px; background:#e5e3da; }
+.font-size-control { display:flex; align-items:center; gap:5px; padding:0 5px; color:#77776d; font-size:9px; white-space:nowrap; }
+.font-size-control select { min-width:48px; height:29px; padding:0 5px; border:1px solid #e8e6dc; border-radius:6px; background:#fff; color:#37372f; font:inherit; cursor:pointer; }
+.direction-label { margin-inline-start:2px; }
+@media (max-width:680px) {
+  .editor-toolbar { align-items:flex-start; }
+  .format-controls { max-width:100%; }
+  .direction-label { width:100%; }
+}
