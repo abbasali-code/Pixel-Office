@@ -107,7 +107,7 @@
       recentFilesList.hidden = true;
       recentFilesEmpty.hidden = false;
       recentFilesEmptyTitle.textContent = "هنوز فایلی اینجا نیست";
-      recentFilesEmptyText.textContent = "وقتی اولین سندت را بسازی، دسترسی سریعش اینجا نمایش داده می‌شود.";
+      recentFilesEmptyText.textContent = "برای شروع، از دکمه «سند جدید» استفاده کن.";
       createFirstDocument.hidden = false;
       return;
     }
