@@ -6,8 +6,8 @@
 
 یک محیط نوشتن ساده، سبک و راست‌چین؛ در حال توسعه به‌عنوان بخشی از Pixel Office.
 
-[![Version](https://img.shields.io/badge/Writer-0.6%20Beta-F2D36B?style=flat-square)](./)
-[![Engine](https://img.shields.io/badge/Engine-0.6%20Beta-64748B?style=flat-square)](./)
+[![Version](https://img.shields.io/badge/Writer-0.7%20Beta-F2D36B?style=flat-square)](./)
+[![Engine](https://img.shields.io/badge/Engine-0.7%20Beta-64748B?style=flat-square)](./)
 [![Status](https://img.shields.io/badge/Status-Beta-E8B84A?style=flat-square)](./)
 
 [اجرای Pixel Writer](https://abbasali-code.github.io/Pixel-Office/apps/writer/) · [مخزن Pixel Office](https://github.com/abbasali-code/Pixel-Office)
@@ -29,6 +29,10 @@
 - رنگ‌های اخیر و ذخیره آن‌ها در مرورگر با `localStorage`
 - تراز پاراگراف: راست، چپ، وسط و دوطرفه
 - تنظیم فاصله خطوط پاراگراف
+- ذخیره خودکار محتوای سند و قالب‌بندی‌ها با IndexedDB
+- بازیابی سند پس از بستن و بازکردن دوباره صفحه
+- تغییر نام سند از نوار بالایی و نمایش وضعیت ذخیره
+- نمایش زمان آخرین ویرایش
 
 > **وضعیت پروژه:** نسخه بتا است؛ امکانات و رفتار برنامه ممکن است در نسخه‌های بعدی تغییر کند.
 
@@ -45,6 +49,16 @@ writer/
 ```
 
 ## 📚 تاریخچه نسخه‌ها
+
+### 💾 0.7 Beta — Auto Save & Document Title
+**نوع انتشار:** قابلیت جدید
+
+- ذخیره خودکار محتوای سند و قالب‌بندی‌ها در پایگاه داده محلی مرورگر با IndexedDB
+- بازیابی سند و عنوان آن پس از بازکردن دوباره Writer
+- امکان تغییر نام سند مستقیم از نوار بالایی
+- نمایش وضعیت ذخیره‌سازی شامل در حال ذخیره، ذخیره‌شده و خطا
+- نمایش زمان آخرین ویرایش سند
+- ذخیره جهت نوشتار و تراز کلی سند در کنار محتوای آن
 
 ### 🎛️ 0.6 Beta — Full-Width Workspace
 **نوع انتشار:** بهبود رابط کاربری
