@@ -8,6 +8,8 @@
   const boldButton = document.getElementById("boldButton");
   const italicButton = document.getElementById("italicButton");
   const underlineButton = document.getElementById("underlineButton");
+  const undoButton = document.getElementById("undoButton");
+  const redoButton = document.getElementById("redoButton");
   const fontSizeSelect = document.getElementById("fontSizeSelect");
   const lineHeightSelect = document.getElementById("lineHeightSelect");
   const alignmentButtons = {
@@ -17,6 +19,62 @@
     justify: document.getElementById("alignJustifyButton")
   };
   let savedRange = null;
+  const HISTORY_LIMIT = 100;
+  let history = [];
+  let historyIndex = -1;
+  let historyTimer = null;
+
+  function updateHistoryButtons() {
+    undoButton.disabled = historyIndex <= 0;
+    redoButton.disabled = historyIndex >= history.length - 1;
+  }
+
+  function saveHistory() {
+    const snapshot = editor.innerHTML;
+    if (history[historyIndex] === snapshot) return;
+    history = history.slice(0, historyIndex + 1);
+    history.push(snapshot);
+    if (history.length > HISTORY_LIMIT) history.shift();
+    historyIndex = history.length - 1;
+    updateHistoryButtons();
+  }
+
+  function restoreHistory(index) {
+    if (index < 0 || index >= history.length || index === historyIndex) return;
+    historyIndex = index;
+    editor.innerHTML = history[historyIndex];
+    savedRange = null;
+    editor.focus();
+    const range = document.createRange();
+    range.selectNodeContents(editor);
+    range.collapse(false);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    savedRange = range.cloneRange();
+    updateHistoryButtons();
+  }
+
+  function undo() { restoreHistory(historyIndex - 1); }
+  function redo() { restoreHistory(historyIndex + 1); }
+
+  undoButton.addEventListener("mousedown", event => event.preventDefault());
+  redoButton.addEventListener("mousedown", event => event.preventDefault());
+  undoButton.addEventListener("click", undo);
+  redoButton.addEventListener("click", redo);
+
+  document.addEventListener("keydown", event => {
+    if (document.activeElement !== editor && !editor.contains(document.activeElement)) return;
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (key === "z") {
+      event.preventDefault();
+      event.shiftKey ? redo() : undo();
+    } else if (key === "y") {
+      event.preventDefault();
+      redo();
+    }
+  });
 
   function rememberSelection() {
     const selection = window.getSelection();
@@ -98,6 +156,7 @@
     selection.addRange(updatedRange);
     savedRange = updatedRange.cloneRange();
     editor.focus();
+    saveHistory();
   }
 
 
@@ -181,6 +240,7 @@
   lineHeightSelect.addEventListener("change", () => {
     restoreSelection();
     selectedBlocks().forEach(block => block.style.lineHeight = lineHeightSelect.value);
+    saveHistory();
     rememberSelection();
     editor.focus();
   });
@@ -223,6 +283,7 @@
       while (node.firstChild) span.appendChild(node.firstChild);
       node.replaceWith(span);
     });
+    saveHistory();
     rememberSelection();
   });
 
@@ -235,7 +296,11 @@
   });
   document.addEventListener("selectionchange", rememberSelection);
   editor.addEventListener("mouseup", rememberSelection);
-  editor.addEventListener("input", rememberSelection);
+  editor.addEventListener("input", () => {
+    rememberSelection();
+    window.clearTimeout(historyTimer);
+    historyTimer = window.setTimeout(saveHistory, 180);
+  });
 
   rtlButton.addEventListener("click", () => setDirection("rtl"));
   ltrButton.addEventListener("click", () => setDirection("ltr"));
@@ -246,5 +311,6 @@
     document.execCommand("insertText", false, text);
   });
 
+  saveHistory();
   setDirection("rtl");
 })();
