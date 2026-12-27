@@ -400,3 +400,19 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   .recent-file-item { padding: 10px; }
   .recent-file-open { font-size: 8px; }
 }
+
+
+/* Dashboard multi-document shortcuts */
+.recent-panel-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.recent-new-document {
+  color: #806018;
+  font-weight: 750;
+}
+.recent-file-list { max-height: 540px; overflow: auto; }
+@media (max-width: 520px) {
+  .recent-panel-actions { gap: 10px; }
+}
