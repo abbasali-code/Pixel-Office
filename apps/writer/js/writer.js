@@ -372,8 +372,15 @@
     if (!selection || !selection.rangeCount) return;
 
     const range = selection.getRangeAt(0);
-    if (nodeIsInsideEditor(selection.anchorNode) &&
-        nodeIsInsideEditor(selection.focusNode)) {
+    const selectionBelongsToEditor =
+      nodeIsInsideEditor(selection.anchorNode) &&
+      nodeIsInsideEditor(selection.focusNode);
+    const editorHasFocus =
+      document.activeElement === editor || editor.contains(document.activeElement);
+
+    // Some browsers collapse the visible selection when a toolbar control
+    // receives focus. Never replace a saved text range with that blur-time caret.
+    if (selectionBelongsToEditor && (!range.collapsed || editorHasFocus)) {
       saveSelectionBookmark(range);
     }
   }
