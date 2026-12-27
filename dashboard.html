@@ -8,7 +8,7 @@
   <link rel="preload" href="./assets/fonts/estedad/Estedad-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/lalezar/Lalezar-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/css/fonts.css">
-  <link rel="stylesheet" href="./assets/css/dashboard.css">
+  <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261227-recent-files">
   <title>داشبورد | Pixel Office</title>
 </head>
 <body>
@@ -191,16 +191,17 @@
               </div>
               <button class="text-button" type="button" data-dialog="filesDialog">درباره فایل‌ها</button>
             </div>
-            <div class="empty-state">
+            <div class="empty-state" id="recentFilesEmpty" aria-live="polite">
               <div class="empty-illustration" aria-hidden="true">
                 <span class="empty-sheet sheet-back"></span>
                 <span class="empty-sheet sheet-front"><i></i><i></i><i></i></span>
                 <span class="empty-plus">+</span>
               </div>
-              <strong>هنوز فایلی اینجا نیست</strong>
-              <p>وقتی اولین سندت را بسازی، دسترسی سریعش اینجا نمایش داده می‌شود.</p>
-              <button class="empty-action" type="button" data-app="writer">ساخت اولین سند <span>←</span></button>
+              <strong id="recentFilesEmptyTitle">در حال بررسی فایل‌های ذخیره‌شده…</strong>
+              <p id="recentFilesEmptyText">اسناد ذخیره‌شده در همین مرورگر اینجا نمایش داده می‌شوند.</p>
+              <button class="empty-action" id="createFirstDocument" type="button" data-app="writer" hidden>ساخت اولین سند <span>←</span></button>
             </div>
+            <div class="recent-file-list" id="recentFilesList" aria-live="polite" hidden></div>
           </div>
 
           <aside class="storage-panel" aria-labelledby="storageTitle">
@@ -209,7 +210,7 @@
             </div>
             <span class="section-kicker">ذخیره‌سازی</span>
             <h2 id="storageTitle">فایل‌ها دست خودت می‌مانند.</h2>
-            <p>در نسخه اولیه، ذخیره‌سازی محلی و خروجی گرفتن از اسناد در اولویت توسعه قرار دارد.</p>
+            <p>سندهای Writer به‌صورت خودکار در همین مرورگر ذخیره می‌شوند و پس از بازگشت هم در دسترس می‌مانند.</p>
             <span class="storage-note"><span></span> فضای ابری فعلاً فعال نیست</span>
           </aside>
         </section>
@@ -246,12 +247,12 @@
     <div class="dialog-symbol">▤</div>
     <span class="section-kicker">فایل‌های من</span>
     <h2>مدیریت فایل‌ها در راه است</h2>
-    <p>سندهای Pixel Writer به‌صورت خودکار و محلی در مرورگر ذخیره می‌شوند. مدیریت فهرست فایل‌ها در نسخه‌های بعدی اضافه خواهد شد.</p>
+    <p>در حال حاضر آخرین سند Pixel Writer به‌صورت محلی ذخیره می‌شود و از بخش «فایل‌های اخیر» قابل بازکردن است. مدیریت چند سند در نسخه‌های بعدی اضافه خواهد شد.</p>
     <button class="dialog-confirm" type="button" data-close-dialog>متوجه شدم</button>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/js/dashboard.js" defer></script>
+  <script src="./assets/js/dashboard.js?v=20261227-recent-files" defer></script>
 </body>
 </html>
