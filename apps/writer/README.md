@@ -6,8 +6,8 @@
 
 یک محیط نوشتن ساده، سبک و راست‌چین؛ در حال توسعه به‌عنوان بخشی از Pixel Office.
 
-[![Version](https://img.shields.io/badge/Writer-0.5%20Beta-F2D36B?style=flat-square)](./)
-[![Engine](https://img.shields.io/badge/Engine-0.5%20Beta-64748B?style=flat-square)](./)
+[![Version](https://img.shields.io/badge/Writer-0.6%20Beta-F2D36B?style=flat-square)](./)
+[![Engine](https://img.shields.io/badge/Engine-0.6%20Beta-64748B?style=flat-square)](./)
 [![Status](https://img.shields.io/badge/Status-Beta-E8B84A?style=flat-square)](./)
 
 [اجرای Pixel Writer](https://abbasali-code.github.io/Pixel-Office/apps/writer/) · [مخزن Pixel Office](https://github.com/abbasali-code/Pixel-Office)
@@ -45,6 +45,15 @@ writer/
 ```
 
 ## 📚 تاریخچه نسخه‌ها
+
+### ✨ 0.6 Beta — Lists & Indentation
+**نوع انتشار:** قابلیت جدید
+
+- اضافه‌شدن فهرست نشانه‌دار و فهرست شماره‌دار با ساختار استاندارد HTML
+- امکان افزایش و کاهش تورفتگی پاراگراف‌ها و آیتم‌های فهرست
+- پشتیبانی از تو‌در‌توکردن آیتم‌های فهرست با دکمه‌ها
+- پشتیبانی از کلیدهای `Tab` و `Shift + Tab` برای تغییر سطح آیتم‌های فهرست
+- هماهنگ‌سازی ظاهر فهرست‌ها با صفحه سفید و چیدمان راست‌به‌چپ
 
 ### ↩️ 0.5 Beta — Undo & Redo
 **نوع انتشار:** قابلیت جدید
