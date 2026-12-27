@@ -432,3 +432,43 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .topbar-history { margin-inline-start: 3px; padding-inline-start: 4px; }
   .topbar-history .history-button { width: 28px; min-width: 28px; height: 28px; min-height: 28px; }
 }
+
+
+/* Pixel Writer 0.6 Beta — Lists & Indentation */
+.list-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #eeede7;
+  border-radius: 9px;
+  background: #f8f8f5;
+}
+.list-button { min-width: 30px; }
+.writing-area ul,
+.writing-area ol {
+  margin-block: .3em;
+  padding-inline-start: 1.7em;
+}
+.writing-area li { padding-inline-start: .15em; }
+.writing-area blockquote {
+  margin: .35em 1.6em;
+  padding-inline-start: .8em;
+  border-inline-start: 3px solid #ead89e;
+}
+@media (max-width: 680px) {
+  .format-controls { flex-wrap: wrap; }
+  .list-controls {
+    display: flex;
+    width: 100%;
+    max-width: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px;
+  }
+  .list-button { width: 38px; min-width: 38px; height: 38px; min-height: 38px; }
+}
+@media (max-width: 390px) {
+  .list-button { width: 35px; min-width: 35px; height: 36px; min-height: 36px; }
+}
