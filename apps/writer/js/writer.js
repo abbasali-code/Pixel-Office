@@ -326,10 +326,14 @@
 
   document.addEventListener("keydown", event => {
     const activeElement = document.activeElement;
-    const editorContext = activeElement === editor ||
+    const activeTag = activeElement && activeElement.tagName;
+    const editingToolbarField = activeTag === "INPUT" || activeTag === "TEXTAREA";
+    const editorContext = !editingToolbarField && (
+      activeElement === editor ||
       editor.contains(activeElement) ||
       Boolean(activeElement && activeElement.closest &&
-        (activeElement.closest(".editor-toolbar") || activeElement.closest(".topbar-history")));
+        (activeElement.closest(".editor-toolbar") || activeElement.closest(".topbar-history")))
+    );
     if (!editorContext) return;
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
 
