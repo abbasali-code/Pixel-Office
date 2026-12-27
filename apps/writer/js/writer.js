@@ -9,6 +9,8 @@
   const italicButton = document.getElementById("italicButton");
   const underlineButton = document.getElementById("underlineButton");
   const fontSizeSelect = document.getElementById("fontSizeSelect");
+  const textColorInput = document.getElementById("textColorInput");
+  const highlightColorInput = document.getElementById("highlightColorInput");
   let savedRange = null;
 
   function rememberSelection() {
@@ -54,6 +56,26 @@
   underlineButton.addEventListener("click", () => runFormat("underline", underlineButton));
 
   fontSizeSelect.addEventListener("mousedown", rememberSelection);
+
+  [textColorInput, highlightColorInput].forEach((input) => {
+    input.addEventListener("pointerdown", rememberSelection);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") rememberSelection();
+    });
+  });
+
+  textColorInput.addEventListener("change", () => {
+    restoreSelection();
+    document.execCommand("foreColor", false, textColorInput.value);
+    rememberSelection();
+  });
+
+  highlightColorInput.addEventListener("change", () => {
+    restoreSelection();
+    const command = document.queryCommandSupported("hiliteColor") ? "hiliteColor" : "backColor";
+    document.execCommand(command, false, highlightColorInput.value);
+    rememberSelection();
+  });
   fontSizeSelect.addEventListener("change", () => {
     restoreSelection();
     document.execCommand("fontSize", false, "7");

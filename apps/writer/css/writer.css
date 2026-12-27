@@ -145,3 +145,14 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .format-controls { max-width:100%; }
   .direction-label { width:100%; }
 }
+
+
+/* Pixel Writer 0.3 Beta — text and highlight colors */
+.color-control{position:relative;display:inline-flex;min-height:31px;align-items:center;gap:6px;padding:0 8px;border:1px solid #e8e6dc;border-radius:7px;background:#fff;color:#68685f;font-size:9px;white-space:nowrap;cursor:pointer}
+.color-control:hover{background:#fffdf6;border-color:#dfd6b8}
+.color-control input[type="color"]{width:18px;height:18px;padding:0;border:1px solid #e5e2d7;border-radius:5px;background:#fff;cursor:pointer}
+.color-control input[type="color"]::-webkit-color-swatch-wrapper{padding:2px}
+.color-control input[type="color"]::-webkit-color-swatch{border:0;border-radius:2px}
+.color-control-icon{color:#33342d;font-family:Georgia,serif;font-size:17px;font-weight:800;text-decoration:underline;text-decoration-color:#d3a83e;text-decoration-thickness:3px;text-underline-offset:3px}
+.highlight-swatch{color:#9c7c24;font-size:16px}
+@media(max-width:680px){.color-control{padding-inline:6px}}

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f3">
-  <meta name="description" content="Pixel Writer 0.2 Beta — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
+  <meta name="description" content="Pixel Writer 0.3 Beta — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
   <link rel="preload" href="../../assets/fonts/estedad/Estedad-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="./css/writer.css">
@@ -21,8 +21,8 @@
     </div>
 
     <div class="version-group" aria-label="نسخه‌های نرم‌افزار">
-      <span class="version-pill writer-version"><i></i> Writer <b>0.2 Beta</b></span>
-      <span class="version-pill engine-version"><i></i> Engine <b>0.2 Beta</b></span>
+      <span class="version-pill writer-version"><i></i> Writer <b>0.3 Beta</b></span>
+      <span class="version-pill engine-version"><i></i> Engine <b>0.3 Beta</b></span>
     </div>
 
     <div class="topbar-status"><span class="status-dot"></span><span>محیط آزمایشی</span></div>
@@ -48,6 +48,15 @@
             <select id="fontSizeSelect" aria-label="اندازه فونت">
               <option value="12">۱۲</option><option value="14" selected>۱۴</option><option value="16">۱۶</option><option value="18">۱۸</option><option value="24">۲۴</option><option value="32">۳۲</option>
             </select>
+          </label>
+          <span class="toolbar-divider"></span>
+          <label class="color-control" for="textColorInput" title="رنگ متن">
+            <span class="color-control-icon">A</span><span>رنگ متن</span>
+            <input id="textColorInput" type="color" value="#292a25" aria-label="انتخاب رنگ متن">
+          </label>
+          <label class="color-control highlight-control" for="highlightColorInput" title="رنگ پس‌زمینه متن">
+            <span class="highlight-swatch">▰</span><span>هایلایت</span>
+            <input id="highlightColorInput" type="color" value="#fff1a8" aria-label="انتخاب رنگ پس‌زمینه متن">
           </label>
         </div>
         <div class="toolbar-label direction-label"><span class="toolbar-mark">↔</span><span>جهت نوشتار</span></div>
