@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f3">
-  <meta name="description" content="Pixel Writer 0.5 Beta — Paragraph Formatting — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
+  <meta name="description" content="Pixel Writer 0.6 Beta — Lists & Indentation — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
   <link rel="preload" href="../../assets/fonts/estedad/Estedad-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/css/fonts.css">
-  <link rel="stylesheet" href="./css/writer.css?v=20261227-writer-05-topmenu">
+  <link rel="stylesheet" href="./css/writer.css?v=20261227-writer-06-lists">
   <title>Pixel Writer | Pixel Office</title>
 </head>
 <body>
@@ -25,8 +25,8 @@
     </div>
 
     <div class="version-group" aria-label="نسخه‌های نرم‌افزار">
-      <span class="version-pill writer-version"><i></i> Writer <b>0.5 Beta</b></span>
-      <span class="version-pill engine-version"><i></i> Engine <b>0.5 Beta</b></span>
+      <span class="version-pill writer-version"><i></i> Writer <b>0.6 Beta</b></span>
+      <span class="version-pill engine-version"><i></i> Engine <b>0.6 Beta</b></span>
     </div>
 
     <div class="topbar-status"><span class="status-dot"></span><span>محیط آزمایشی</span></div>
@@ -65,6 +65,22 @@
                 <option value="1.5">۱٫۵</option><option value="1.75">۱٫۷۵</option><option value="2" selected>۲</option><option value="2.25">۲٫۲۵</option><option value="2.5">۲٫۵</option><option value="3">۳</option>
               </select>
             </label>
+          </div>
+          <span class="toolbar-divider"></span>
+          <div class="list-controls" role="group" aria-label="فهرست و تورفتگی">
+            <button class="paragraph-button list-button" id="bulletListButton" type="button" aria-label="فهرست نشانه‌دار" title="فهرست نشانه‌دار" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/><path d="M9 6h11M9 12h11M9 18h11"/></svg>
+            </button>
+            <button class="paragraph-button list-button" id="numberedListButton" type="button" aria-label="فهرست شماره‌دار" title="فهرست شماره‌دار" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h2v4M4 8h3M4 11h3l-3 3h3M4 17h3M4 17v3h3M10 6h10M10 12h10M10 18h10"/></svg>
+            </button>
+            <span class="toolbar-divider"></span>
+            <button class="paragraph-button list-button" id="outdentButton" type="button" aria-label="کاهش تورفتگی" title="کاهش تورفتگی">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11M9 9h11M9 15h11M9 19h11M7 10l-3 3 3 3"/></svg>
+            </button>
+            <button class="paragraph-button list-button" id="indentButton" type="button" aria-label="افزایش تورفتگی" title="افزایش تورفتگی">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11M9 9h11M9 15h11M9 19h11M4 10l3 3-3 3"/></svg>
+            </button>
           </div>
           <span class="toolbar-divider"></span>
           <div class="color-picker-wrap" data-picker="textColorPicker"><button class="color-control picker-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="color-control-icon">A</span><span>رنگ متن</span><i class="picker-trigger-swatch" style="--swatch:#292a25"></i></button><section class="color-popover" role="dialog" aria-label="انتخاب رنگ متن" hidden><div class="picker-head"><b>انتخاب رنگ</b><button class="picker-close" type="button">×</button></div><div class="color-plane" tabindex="0"><i class="color-plane-cursor"></i></div><label class="hue-label">طیف رنگ<input class="hue-slider" type="range" min="0" max="360" value="45"></label><div class="color-inputs"><label>HEX<input class="hex-input" value="#292a25" maxlength="7" dir="ltr"></label><label>RGB<input class="rgb-input" value="rgb(41, 42, 37)" dir="ltr"></label></div><div class="picker-preview-row"><i class="picker-preview" style="--swatch:#292a25"></i><code class="picker-preview-value">#292a25</code></div><div class="recent-colors-head"><b>رنگ‌های اخیر</b><button class="save-color-button" type="button">+ افزودن رنگ</button></div><div class="recent-colors"></div><div class="picker-actions"><button class="picker-cancel" type="button">لغو</button><button class="picker-apply" type="button">اعمال رنگ</button></div></section></div><div class="color-picker-wrap" data-picker="highlightColorPicker"><button class="color-control picker-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="highlight-swatch">▰</span><span>هایلایت</span><i class="picker-trigger-swatch" style="--swatch:#fff1a8"></i></button><section class="color-popover" role="dialog" aria-label="انتخاب هایلایت" hidden><div class="picker-head"><b>انتخاب رنگ</b><button class="picker-close" type="button">×</button></div><div class="color-plane" tabindex="0"><i class="color-plane-cursor"></i></div><label class="hue-label">طیف رنگ<input class="hue-slider" type="range" min="0" max="360" value="45"></label><div class="color-inputs"><label>HEX<input class="hex-input" value="#fff1a8" maxlength="7" dir="ltr"></label><label>RGB<input class="rgb-input" value="rgb(41, 42, 37)" dir="ltr"></label></div><div class="picker-preview-row"><i class="picker-preview" style="--swatch:#fff1a8"></i><code class="picker-preview-value">#fff1a8</code></div><div class="recent-colors-head"><b>رنگ‌های اخیر</b><button class="save-color-button" type="button">+ افزودن رنگ</button></div><div class="recent-colors"></div><div class="picker-actions"><button class="picker-cancel" type="button">لغو</button><button class="picker-apply" type="button">اعمال رنگ</button></div></section></div>
@@ -108,6 +124,6 @@
     </footer>
   </main>
 
-  <script src="./js/writer.js?v=20261227-writer-05-history-rewrite1" defer></script>
+  <script src="./js/writer.js?v=20261227-writer-06-lists" defer></script>
 </body>
 </html>
