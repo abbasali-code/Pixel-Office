@@ -15,7 +15,8 @@
   const recentFilesList = document.getElementById("recentFilesList");
 
   const WRITER_DB_NAME = "pixel-office-writer";
-  const WRITER_DB_VERSION = 1;
+  const WRITER_DB_VERSION = 2;
+  const RECENT_FILE_LIMIT = 10;
   const WRITER_STORE_NAME = "documents";
   let recentFilesLoading = false;
   let documentsChannel = null;
@@ -44,17 +45,25 @@
 
       request.onupgradeneeded = () => {
         const database = request.result;
-        if (!database.objectStoreNames.contains(WRITER_STORE_NAME)) {
-          database.createObjectStore(WRITER_STORE_NAME, { keyPath: "id" });
+        const store = database.objectStoreNames.contains(WRITER_STORE_NAME)
+          ? request.transaction.objectStore(WRITER_STORE_NAME)
+          : database.createObjectStore(WRITER_STORE_NAME, { keyPath: "id" });
+
+        if (!store.indexNames.contains("updatedAt")) {
+          store.createIndex("updatedAt", "updatedAt", { unique: false });
         }
       };
-      request.onsuccess = () => resolve(request.result);
+      request.onsuccess = () => {
+        const database = request.result;
+        database.onversionchange = () => database.close();
+        resolve(database);
+      };
       request.onerror = () => reject(request.error || new Error("بازکردن پایگاه داده ناموفق بود."));
       request.onblocked = () => reject(new Error("پایگاه داده در تب دیگری در حال به‌روزرسانی است."));
     });
   }
 
-  function readWriterDocuments(database) {
+  function readRecentWriterDocuments(database, limit = RECENT_FILE_LIMIT) {
     return new Promise((resolve, reject) => {
       if (!database.objectStoreNames.contains(WRITER_STORE_NAME)) {
         resolve([]);
@@ -69,15 +78,40 @@
         return;
       }
 
-      const request = transaction.objectStore(WRITER_STORE_NAME).getAll();
-      let documents = [];
+      const store = transaction.objectStore(WRITER_STORE_NAME);
+      if (!store.indexNames.contains("updatedAt")) {
+        reject(new Error("شاخص زمان ویرایش در پایگاه داده وجود ندارد."));
+        return;
+      }
+
+      const request = store.index("updatedAt").openCursor(null, "prev");
+      const documents = [];
       request.onsuccess = () => {
-        documents = Array.isArray(request.result) ? request.result : [];
+        const cursor = request.result;
+        if (!cursor || documents.length >= limit) return;
+        const record = cursor.value;
+        if (record && record.id && typeof record.html === "string") documents.push(record);
+        cursor.continue();
       };
       transaction.oncomplete = () => resolve(documents);
       transaction.onerror = () => reject(transaction.error || request.error);
       transaction.onabort = () => reject(transaction.error || new Error("خواندن فایل‌ها لغو شد."));
     });
+  }
+
+  async function deleteWriterDocument(id) {
+    const database = await openWriterDatabase();
+    try {
+      await new Promise((resolve, reject) => {
+        const transaction = database.transaction(WRITER_STORE_NAME, "readwrite");
+        transaction.objectStore(WRITER_STORE_NAME).delete(id);
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error || new Error("حذف سند ناموفق بود."));
+        transaction.onabort = () => reject(transaction.error || new Error("حذف سند لغو شد."));
+      });
+    } finally {
+      database.close();
+    }
   }
 
   function formatRecentFileDate(timestamp) {
@@ -116,6 +150,9 @@
     recentFilesList.hidden = false;
 
     validDocuments.forEach(record => {
+      const row = document.createElement("div");
+      row.className = "recent-file-row";
+
       const link = document.createElement("a");
       link.className = "recent-file-item";
       link.href = "./apps/writer/index.html?id=" + encodeURIComponent(record.id);
@@ -143,8 +180,18 @@
       openLabel.className = "recent-file-open";
       openLabel.textContent = "بازکردن";
 
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "recent-file-delete";
+      deleteButton.type = "button";
+      deleteButton.dataset.deleteDocumentId = record.id;
+      deleteButton.dataset.documentTitle = record.title || "بدون عنوان";
+      deleteButton.setAttribute("aria-label", "حذف سند " + (record.title || "بدون عنوان"));
+      deleteButton.title = "حذف سند";
+      deleteButton.textContent = "×";
+
       link.append(icon, details, openLabel);
-      recentFilesList.append(link);
+      row.append(link, deleteButton);
+      recentFilesList.append(row);
     });
   }
 
@@ -155,7 +202,7 @@
     try {
       const database = await openWriterDatabase();
       try {
-        const documents = await readWriterDocuments(database);
+        const documents = await readRecentWriterDocuments(database);
         renderRecentFiles(documents);
       } finally {
         database.close();
@@ -221,6 +268,33 @@
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2800);
   }
+
+  recentFilesList?.addEventListener("click", async event => {
+    const deleteButton = event.target.closest("[data-delete-document-id]");
+    if (!deleteButton) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    const id = deleteButton.dataset.deleteDocumentId;
+    const title = deleteButton.dataset.documentTitle || "بدون عنوان";
+    if (!id || !window.confirm("سند «" + title + "» از این مرورگر حذف شود؟")) return;
+
+    deleteButton.disabled = true;
+    try {
+      await deleteWriterDocument(id);
+      documentsChannel?.postMessage({
+        type: "documents-updated",
+        deletedDocumentId: id
+      });
+      await loadRecentFiles();
+      showToast("سند حذف شد.");
+    } catch (error) {
+      console.error("Pixel Office: deleting a Writer document failed.", error);
+      deleteButton.disabled = false;
+      showToast("حذف سند انجام نشد. دوباره تلاش کن.");
+    }
+  });
 
   const appInfo = {
     writer: {
