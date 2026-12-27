@@ -5,6 +5,9 @@
   const rtlButton = document.getElementById("rtlButton");
   const ltrButton = document.getElementById("ltrButton");
   const directionStatus = document.getElementById("directionStatus");
+  const documentTitleInput = document.getElementById("documentTitle");
+  const documentSaveStatus = document.getElementById("documentSaveStatus");
+  const documentLastEdited = document.getElementById("documentLastEdited");
   const boldButton = document.getElementById("boldButton");
   const italicButton = document.getElementById("italicButton");
   const underlineButton = document.getElementById("underlineButton");
@@ -875,4 +878,268 @@
   saveHistory();
   setDirection("rtl");
   updateListButtonStates();
+
+  // Local document persistence — Pixel Writer 0.7 Beta.
+  const DOCUMENT_DB_NAME = "pixel-office-writer";
+  const DOCUMENT_DB_VERSION = 1;
+  const DOCUMENT_STORE_NAME = "documents";
+  const ACTIVE_DOCUMENT_ID = "active-document";
+  const AUTOSAVE_DELAY = 650;
+
+  let documentDatabase = null;
+  let documentStorageReady = false;
+  let isLoadingDocument = false;
+  let saveTimer = null;
+  let saveInProgress = false;
+  let saveQueued = false;
+  let lastEditedAt = null;
+
+  function setDocumentSaveStatus(state, message) {
+    documentSaveStatus.dataset.state = state;
+    const messageElement = documentSaveStatus.querySelector("span");
+    if (messageElement) messageElement.textContent = message;
+  }
+
+  function updateLastEdited(timestamp) {
+    if (!timestamp) {
+      documentLastEdited.textContent = "هنوز ویرایشی انجام نشده";
+      return;
+    }
+
+    try {
+      const formatted = new Intl.DateTimeFormat("fa-IR", {
+        dateStyle: "medium",
+        timeStyle: "short"
+      }).format(new Date(timestamp));
+      documentLastEdited.textContent = "آخرین ویرایش: " + formatted;
+    } catch {
+      documentLastEdited.textContent = "آخرین ویرایش: " +
+        new Date(timestamp).toLocaleString();
+    }
+  }
+
+  function normalizedDocumentTitle() {
+    return (documentTitleInput.value || "").trim().slice(0, 120) || "بدون عنوان";
+  }
+
+  function refreshBrowserDocumentTitle() {
+    document.title = normalizedDocumentTitle() + " — Pixel Writer";
+  }
+
+  function openDocumentDatabase() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) {
+        reject(new Error("مرورگر از IndexedDB پشتیبانی نمی‌کند."));
+        return;
+      }
+
+      let request;
+      try {
+        request = window.indexedDB.open(DOCUMENT_DB_NAME, DOCUMENT_DB_VERSION);
+      } catch (error) {
+        reject(error);
+        return;
+      }
+
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains(DOCUMENT_STORE_NAME)) {
+          database.createObjectStore(DOCUMENT_STORE_NAME, { keyPath: "id" });
+        }
+      };
+
+      request.onsuccess = () => {
+        const database = request.result;
+        database.onversionchange = () => database.close();
+        resolve(database);
+      };
+      request.onerror = () => reject(request.error || new Error("بازکردن پایگاه داده ناموفق بود."));
+      request.onblocked = () => {
+        setDocumentSaveStatus("warning", "ذخیره‌سازی در تب دیگری در حال استفاده است…");
+      };
+    });
+  }
+
+  function readActiveDocument(database) {
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction(DOCUMENT_STORE_NAME, "readonly");
+      const request = transaction.objectStore(DOCUMENT_STORE_NAME).get(ACTIVE_DOCUMENT_ID);
+      let result = null;
+
+      request.onsuccess = () => { result = request.result || null; };
+      transaction.oncomplete = () => resolve(result);
+      transaction.onerror = () => reject(transaction.error || request.error);
+      transaction.onabort = () => reject(transaction.error || new Error("خواندن سند لغو شد."));
+    });
+  }
+
+  function writeActiveDocument(database, documentData) {
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction(DOCUMENT_STORE_NAME, "readwrite");
+      transaction.objectStore(DOCUMENT_STORE_NAME).put(documentData);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error || new Error("ذخیره سند ناموفق بود."));
+      transaction.onabort = () => reject(transaction.error || new Error("ذخیره سند لغو شد."));
+    });
+  }
+
+  function createDocumentSnapshot() {
+    return {
+      id: ACTIVE_DOCUMENT_ID,
+      title: normalizedDocumentTitle(),
+      html: editor.innerHTML,
+      direction: editor.getAttribute("dir") === "ltr" ? "ltr" : "rtl",
+      textAlign: editor.style.textAlign || "",
+      updatedAt: Date.now()
+    };
+  }
+
+  function scheduleDocumentSave() {
+    if (!documentStorageReady || isLoadingDocument) return;
+
+    lastEditedAt = Date.now();
+    updateLastEdited(lastEditedAt);
+    setDocumentSaveStatus("pending", "تغییرات ذخیره‌نشده");
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(() => {
+      saveTimer = null;
+      saveCurrentDocument();
+    }, AUTOSAVE_DELAY);
+  }
+
+  async function saveCurrentDocument() {
+    if (!documentStorageReady || isLoadingDocument) return;
+    if (saveInProgress) {
+      saveQueued = true;
+      return;
+    }
+
+    saveInProgress = true;
+    const snapshot = createDocumentSnapshot();
+    setDocumentSaveStatus("saving", "در حال ذخیره…");
+
+    try {
+      await writeActiveDocument(documentDatabase, snapshot);
+      lastEditedAt = snapshot.updatedAt;
+      updateLastEdited(lastEditedAt);
+      refreshBrowserDocumentTitle();
+      setDocumentSaveStatus("saved", "ذخیره شد");
+    } catch (error) {
+      console.error("Pixel Writer: document autosave failed.", error);
+      setDocumentSaveStatus("error", "ذخیره انجام نشد");
+    } finally {
+      saveInProgress = false;
+      if (saveQueued) {
+        saveQueued = false;
+        saveCurrentDocument();
+      }
+    }
+  }
+
+  function restoreDocumentSnapshot(snapshot) {
+    isLoadingDocument = true;
+
+    documentTitleInput.value = snapshot.title || "بدون عنوان";
+    editor.innerHTML = typeof snapshot.html === "string" ? snapshot.html : "";
+    const direction = snapshot.direction === "ltr" ? "ltr" : "rtl";
+    editor.setAttribute("dir", direction);
+    editor.style.textAlign = snapshot.textAlign ||
+      (direction === "rtl" ? "right" : "left");
+
+    // Refresh the toolbar direction buttons without changing the saved document.
+    const isRtl = direction === "rtl";
+    rtlButton.classList.toggle("is-active", isRtl);
+    ltrButton.classList.toggle("is-active", !isRtl);
+    rtlButton.setAttribute("aria-pressed", String(isRtl));
+    ltrButton.setAttribute("aria-pressed", String(!isRtl));
+    directionStatus.textContent = isRtl
+      ? "جهت نوشتار: راست‌به‌چپ"
+      : "جهت نوشتار: چپ‌به‌راست";
+
+    refreshBrowserDocumentTitle();
+    lastEditedAt = Number(snapshot.updatedAt) || null;
+    updateLastEdited(lastEditedAt);
+
+    // Loading an existing document becomes the first history state.
+    history = [];
+    historyIndex = -1;
+    inputStartState = null;
+    lastObservedState = null;
+    isDeleting = false;
+    saveHistory();
+    updateAlignmentState();
+    updateListButtonStates();
+
+    isLoadingDocument = false;
+  }
+
+  async function initializeDocumentStorage() {
+    setDocumentSaveStatus("loading", "در حال آماده‌سازی ذخیره‌سازی…");
+
+    try {
+      documentDatabase = await openDocumentDatabase();
+      const savedDocument = await readActiveDocument(documentDatabase);
+
+      if (savedDocument) {
+        restoreDocumentSnapshot(savedDocument);
+        setDocumentSaveStatus("saved", "سند بارگذاری شد");
+      } else {
+        refreshBrowserDocumentTitle();
+      }
+
+      const documentObserver = new MutationObserver(() => {
+        scheduleDocumentSave();
+      });
+      documentObserver.observe(editor, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributes: true
+      });
+
+      documentStorageReady = true;
+
+      if (!savedDocument) {
+        scheduleDocumentSave();
+      } else {
+        // Keep the loaded document's saved timestamp until the next real edit.
+        updateLastEdited(lastEditedAt);
+      }
+    } catch (error) {
+      console.error("Pixel Writer: IndexedDB initialization failed.", error);
+      documentStorageReady = false;
+      setDocumentSaveStatus("error", "ذخیره‌سازی در دسترس نیست");
+      documentLastEdited.textContent = "ذخیره خودکار فعال نشد";
+    }
+  }
+
+  documentTitleInput.addEventListener("input", () => {
+    refreshBrowserDocumentTitle();
+    scheduleDocumentSave();
+  });
+
+  documentTitleInput.addEventListener("blur", () => {
+    if (!documentTitleInput.value.trim()) {
+      documentTitleInput.value = "بدون عنوان";
+      refreshBrowserDocumentTitle();
+      scheduleDocumentSave();
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && documentStorageReady) {
+      window.clearTimeout(saveTimer);
+      saveTimer = null;
+      saveCurrentDocument();
+    }
+  });
+
+  window.addEventListener("pagehide", () => {
+    if (!documentStorageReady) return;
+    window.clearTimeout(saveTimer);
+    saveTimer = null;
+    saveCurrentDocument();
+  });
+
+  initializeDocumentStorage();
 })();
