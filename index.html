@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5c84c">
   <meta name="description" content="Pixel Office؛ مجموعه‌ای از ابزارهای اداری فارسی، رایگان و متن‌باز.">
+  <link rel="preload" href="./assets/fonts/estedad/Estedad-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/lalezar/Lalezar-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./assets/css/fonts.css">
   <title>Pixel Office | دفتر کار دیجیتال</title>
   <style>
     :root {
@@ -32,7 +35,7 @@
         radial-gradient(ellipse at 85% 0%, rgba(245, 200, 76, .13), transparent 34rem),
         var(--bg);
       color: var(--text);
-      font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+      font-family: "Estedad", Tahoma, "Segoe UI", Arial, sans-serif;
       line-height: 1.8;
       -webkit-font-smoothing: antialiased;
     }
@@ -117,6 +120,11 @@
       color: #80621a;
       font-size: 12px;
       font-weight: 700;
+    }
+
+    h1, h2, h3 {
+      font-family: "Lalezar", "Estedad", sans-serif;
+      font-weight: 400;
     }
 
     h1 {
