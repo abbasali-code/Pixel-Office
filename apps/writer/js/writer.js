@@ -19,54 +19,275 @@
     justify: document.getElementById("alignJustifyButton")
   };
   let savedRange = null;
+
+  // Word-based history engine.
   const HISTORY_LIMIT = 100;
   let history = [];
   let historyIndex = -1;
+  let inputStartState = null;
+  let lastObservedState = null;
+  let isRestoringHistory = false;
+  let isProgrammaticInput = false;
+  let isDeleting = false;
 
-  function updateHistoryButtons() {
-    undoButton.disabled = historyIndex <= 0;
-    redoButton.disabled = historyIndex >= history.length - 1;
+  function nodePath(node) {
+    if (node === editor) return [];
+    const path = [];
+    while (node && node !== editor) {
+      const parent = node.parentNode;
+      if (!parent) return null;
+      path.unshift(Array.prototype.indexOf.call(parent.childNodes, node));
+      node = parent;
+    }
+    return node === editor ? path : null;
   }
 
-  function saveHistory() {
-    const snapshot = editor.innerHTML;
-    if (history[historyIndex] === snapshot) return;
+  function nodeFromPath(path) {
+    if (!Array.isArray(path)) return null;
+    let node = editor;
+    for (const index of path) {
+      if (!node.childNodes || !node.childNodes[index]) return null;
+      node = node.childNodes[index];
+    }
+    return node;
+  }
+
+  function captureSelectionState() {
+    const selection = window.getSelection();
+    if (!selection || !selection.rangeCount) return null;
+    if (
+      (selection.anchorNode !== editor && !editor.contains(selection.anchorNode)) ||
+      (selection.focusNode !== editor && !editor.contains(selection.focusNode))
+    ) return null;
+
+    const anchorPath = nodePath(selection.anchorNode);
+    const focusPath = nodePath(selection.focusNode);
+    if (!anchorPath || !focusPath) return null;
+
+    return {
+      anchorPath,
+      anchorOffset: selection.anchorOffset,
+      focusPath,
+      focusOffset: selection.focusOffset
+    };
+  }
+
+  function captureEditorState() {
+    return {
+      html: editor.innerHTML,
+      text: editor.textContent || "",
+      selection: captureSelectionState()
+    };
+  }
+
+  function cloneEditorState(state) {
+    return {
+      html: state.html,
+      text: state.text,
+      selection: state.selection ? {
+        anchorPath: [...state.selection.anchorPath],
+        anchorOffset: state.selection.anchorOffset,
+        focusPath: [...state.selection.focusPath],
+        focusOffset: state.selection.focusOffset
+      } : null
+    };
+  }
+
+  function htmlWithoutTrailingWhitespace(html) {
+    const holder = editor.cloneNode(false);
+    holder.innerHTML = html;
+    const walker = document.createTreeWalker(holder, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let node;
+    while ((node = walker.nextNode())) nodes.push(node);
+
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      const trimmed = nodes[i].nodeValue.replace(/\s+$/u, "");
+      nodes[i].nodeValue = trimmed;
+      if (trimmed.length) break;
+    }
+    return holder.innerHTML;
+  }
+
+  function sameExceptTrailingWhitespace(a, b) {
+    return a.text.replace(/\s+$/u, "") === b.text.replace(/\s+$/u, "") &&
+      htmlWithoutTrailingWhitespace(a.html) === htmlWithoutTrailingWhitespace(b.html);
+  }
+
+  function pushHistoryState(state) {
+    const last = history[historyIndex];
+    if (last && sameExceptTrailingWhitespace(last, state)) return false;
+
     history = history.slice(0, historyIndex + 1);
-    history.push(snapshot);
+    history.push(cloneEditorState(state));
     if (history.length > HISTORY_LIMIT) history.shift();
     historyIndex = history.length - 1;
     updateHistoryButtons();
+    return true;
+  }
+
+  function hasMeaningfulPendingChange(current, baseline) {
+    return Boolean(baseline && !sameExceptTrailingWhitespace(current, baseline));
+  }
+
+  function updateHistoryButtons() {
+    const current = captureEditorState();
+    const baseline = history[historyIndex];
+    const pending = hasMeaningfulPendingChange(current, baseline);
+    const anyUncommittedChange = Boolean(baseline && current.html !== baseline.html);
+
+    undoButton.disabled = historyIndex <= 0 && !pending;
+    redoButton.disabled = historyIndex >= history.length - 1 || anyUncommittedChange;
+  }
+
+  function saveHistory() {
+    const state = captureEditorState();
+    pushHistoryState(state);
+    lastObservedState = state;
+    inputStartState = null;
+    updateHistoryButtons();
+  }
+
+  function commitCurrentState() {
+    const state = captureEditorState();
+    pushHistoryState(state);
+    lastObservedState = state;
+    inputStartState = null;
+    updateHistoryButtons();
+  }
+
+  function restoreSelectionState(state) {
+    const selection = window.getSelection();
+    if (!selection) return;
+
+    const anchorNode = state ? nodeFromPath(state.anchorPath) : null;
+    const focusNode = state ? nodeFromPath(state.focusPath) : null;
+
+    editor.focus();
+    selection.removeAllRanges();
+
+    if (anchorNode && focusNode && typeof selection.setBaseAndExtent === "function") {
+      const anchorOffset = Math.min(state.anchorOffset, anchorNode.nodeType === Node.TEXT_NODE
+        ? anchorNode.nodeValue.length : anchorNode.childNodes.length);
+      const focusOffset = Math.min(state.focusOffset, focusNode.nodeType === Node.TEXT_NODE
+        ? focusNode.nodeValue.length : focusNode.childNodes.length);
+      selection.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
+    } else {
+      const range = document.createRange();
+      range.selectNodeContents(editor);
+      range.collapse(false);
+      selection.addRange(range);
+    }
+    rememberSelection();
   }
 
   function restoreHistory(index) {
     if (index < 0 || index >= history.length || index === historyIndex) return;
+
+    isRestoringHistory = true;
+    const state = history[index];
     historyIndex = index;
-    editor.innerHTML = history[historyIndex];
-    savedRange = null;
-    editor.focus();
-    const range = document.createRange();
-    range.selectNodeContents(editor);
-    range.collapse(false);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    savedRange = range.cloneRange();
+    editor.innerHTML = state.html;
+    restoreSelectionState(state.selection);
+    isRestoringHistory = false;
+
+    lastObservedState = captureEditorState();
+    inputStartState = null;
+    isDeleting = false;
     updateHistoryButtons();
   }
 
-  // Finish the word currently being typed before moving through history.
-  function flushHistory() {
-    saveHistory();
-  }
-
   function undo() {
-    flushHistory();
-    restoreHistory(historyIndex - 1);
+    commitCurrentState();
+    if (historyIndex > 0) restoreHistory(historyIndex - 1);
   }
 
   function redo() {
-    flushHistory();
+    updateHistoryButtons();
+    if (redoButton.disabled) return;
     restoreHistory(historyIndex + 1);
+  }
+
+  function getInsertedText(beforeText, afterText) {
+    const before = Array.from(beforeText);
+    const after = Array.from(afterText);
+    let prefix = 0;
+    while (prefix < before.length && prefix < after.length && before[prefix] === after[prefix]) {
+      prefix++;
+    }
+
+    let suffix = 0;
+    while (
+      suffix < before.length - prefix &&
+      suffix < after.length - prefix &&
+      before[before.length - 1 - suffix] === after[after.length - 1 - suffix]
+    ) suffix++;
+
+    return after.slice(prefix, after.length - suffix).join("");
+  }
+
+  function handleBeforeInput(event) {
+    if (isRestoringHistory || isProgrammaticInput) return;
+
+    const type = event.inputType || "";
+    const selection = window.getSelection();
+    const hasSelectedText = Boolean(
+      selection && !selection.isCollapsed &&
+      editor.contains(selection.anchorNode) &&
+      editor.contains(selection.focusNode)
+    );
+
+    if (type.startsWith("delete")) {
+      // Treat a run of Backspace/Delete presses as one undoable edit.
+      if (!isDeleting) commitCurrentState();
+      isDeleting = true;
+    } else {
+      if (isDeleting) commitCurrentState();
+      isDeleting = false;
+
+      // Replacing a selection must preserve the state before replacement.
+      if (hasSelectedText || type === "insertFromPaste" || type === "insertFromDrop") {
+        commitCurrentState();
+      }
+    }
+
+    inputStartState = captureEditorState();
+  }
+
+  function handleEditorInput(event) {
+    if (isRestoringHistory) return;
+
+    const after = captureEditorState();
+    if (isProgrammaticInput) {
+      lastObservedState = after;
+      inputStartState = null;
+      updateHistoryButtons();
+      return;
+    }
+
+    const before = inputStartState || lastObservedState || after;
+    const type = event.inputType || "";
+    const inserted = getInsertedText(before.text, after.text);
+
+    if (type === "insertFromPaste" || type === "insertFromDrop") {
+      pushHistoryState(after);
+    } else if (type === "insertParagraph" || type === "insertLineBreak") {
+      pushHistoryState(before);
+    } else if (/\s/u.test(inserted)) {
+      // A plain space commits the word that existed immediately before it.
+      // If a browser inserts a whole phrase at once, keep that insertion as one step.
+      if (/^\s+$/u.test(inserted)) pushHistoryState(before);
+      else pushHistoryState(after);
+    }
+
+    // Any new edit after Undo invalidates the Redo branch immediately.
+    if (historyIndex < history.length - 1 && after.html !== history[historyIndex].html) {
+      history = history.slice(0, historyIndex + 1);
+    }
+
+    lastObservedState = after;
+    inputStartState = null;
+    updateHistoryButtons();
   }
 
   undoButton.addEventListener("mousedown", event => event.preventDefault());
@@ -77,6 +298,7 @@
   document.addEventListener("keydown", event => {
     if (document.activeElement !== editor && !editor.contains(document.activeElement)) return;
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+
     const key = event.key.toLowerCase();
     if (key === "z") {
       event.preventDefault();
@@ -117,6 +339,7 @@
     if (!selection || !selection.rangeCount) return;
 
     const range = selection.getRangeAt(0).cloneRange();
+    commitCurrentState();
     if (range.collapsed) {
       // Preserve the selected format for text typed at the current caret.
       document.execCommand(command, false, value);
@@ -237,9 +460,11 @@
   function applyAlignment(alignment) {
     restoreSelection();
     const commands = { right: "justifyRight", center: "justifyCenter", left: "justifyLeft", justify: "justifyFull" };
+    commitCurrentState();
     document.execCommand(commands[alignment], false, null);
     updateAlignmentState();
     rememberSelection();
+    saveHistory();
   }
 
   Object.entries(alignmentButtons).forEach(([alignment, button]) => {
@@ -250,6 +475,7 @@
   lineHeightSelect.addEventListener("mousedown", rememberSelection);
   lineHeightSelect.addEventListener("change", () => {
     restoreSelection();
+    commitCurrentState();
     selectedBlocks().forEach(block => block.style.lineHeight = lineHeightSelect.value);
     saveHistory();
     rememberSelection();
@@ -270,10 +496,12 @@
 
   function runFormat(command, button) {
     restoreSelection();
+    commitCurrentState();
     document.execCommand(command, false, null);
     button.classList.toggle("is-active", document.queryCommandState(command));
     button.setAttribute("aria-pressed", String(document.queryCommandState(command)));
     rememberSelection();
+    saveHistory();
   }
 
   [boldButton, italicButton, underlineButton].forEach((button) => {
@@ -287,6 +515,7 @@
 
   fontSizeSelect.addEventListener("change", () => {
     restoreSelection();
+    commitCurrentState();
     document.execCommand("fontSize", false, "7");
     editor.querySelectorAll('font[size="7"]').forEach((node) => {
       const span = document.createElement("span");
@@ -307,18 +536,10 @@
   });
   document.addEventListener("selectionchange", rememberSelection);
   editor.addEventListener("mouseup", rememberSelection);
+  editor.addEventListener("beforeinput", handleBeforeInput);
   editor.addEventListener("input", (event) => {
     rememberSelection();
-
-    // Create one history step per completed word, not per pause between keystrokes.
-    // Whitespace and line breaks mark the end of a word; pasted text is one step.
-    const isWordBoundary =
-      (event.inputType === "insertText" && typeof event.data === "string" && /\s/.test(event.data)) ||
-      event.inputType === "insertParagraph" ||
-      event.inputType === "insertLineBreak" ||
-      event.inputType === "insertFromPaste";
-
-    if (isWordBoundary) saveHistory();
+    handleEditorInput(event);
   });
 
   rtlButton.addEventListener("click", () => setDirection("rtl"));
@@ -327,8 +548,21 @@
   editor.addEventListener("paste", (event) => {
     event.preventDefault();
     const text = (event.clipboardData || window.clipboardData).getData("text/plain");
-    document.execCommand("insertText", false, text);
-    saveHistory();
+    if (!text) return;
+
+    commitCurrentState();
+    isProgrammaticInput = true;
+    try {
+      document.execCommand("insertText", false, text);
+    } finally {
+      isProgrammaticInput = false;
+    }
+
+    const pastedState = captureEditorState();
+    pushHistoryState(pastedState);
+    lastObservedState = pastedState;
+    inputStartState = null;
+    updateHistoryButtons();
   });
 
   saveHistory();
