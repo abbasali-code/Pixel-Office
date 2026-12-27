@@ -720,3 +720,94 @@ body {
     padding-inline: 16px;
   }
 }
+
+
+/* Pixel Writer 0.7 Beta — editable document title and save state */
+.document-title-group {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.document-title-input {
+  display: block;
+  width: min(460px, 62vw);
+  min-width: 170px;
+  max-width: 100%;
+  margin: 0 0 0 -7px;
+  padding: 2px 7px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.65;
+  transition: background .16s, border-color .16s;
+}
+.document-title-input:hover {
+  border-color: #e9e5d7;
+  background: #fff;
+}
+.document-title-input:focus {
+  border-color: #dfc46c;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(223,196,108,.13);
+}
+.document-meta {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.save-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: #748d73;
+  font-size: 9px;
+}
+.save-state i {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #7e9c79;
+}
+.save-state[data-state="loading"],
+.save-state[data-state="pending"],
+.save-state[data-state="saving"] { color: #987b35; }
+.save-state[data-state="loading"] i,
+.save-state[data-state="pending"] i,
+.save-state[data-state="saving"] i { background: #d3a83c; }
+.save-state[data-state="error"],
+.save-state[data-state="warning"] { color: #b35e4e; }
+.save-state[data-state="error"] i,
+.save-state[data-state="warning"] i { background: #c76a58; }
+.last-edited {
+  color: #99988e;
+  font-size: 9px;
+  white-space: nowrap;
+}
+@media (max-width: 680px) {
+  .document-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .document-title-input {
+    width: min(80vw, 420px);
+    min-width: 150px;
+    font-size: 16px;
+  }
+  .document-meta {
+    justify-content: flex-start;
+    gap: 7px;
+  }
+}
+@media (max-width: 390px) {
+  .last-edited {
+    width: 100%;
+  }
+}
