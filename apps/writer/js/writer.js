@@ -24,6 +24,7 @@
   const indentButton = document.getElementById("indentButton");
   let savedRange = null;
   let savedSelectionBookmark = null;
+  let pickerSelectionLocked = false;
 
   // Word-based history engine.
   const HISTORY_LIMIT = 100;
@@ -368,6 +369,8 @@
   }
 
   function rememberSelection() {
+    if (pickerSelectionLocked) return;
+
     const selection = window.getSelection();
     if (!selection || !selection.rangeCount) return;
 
@@ -541,10 +544,28 @@
     function paint(){plane.style.backgroundImage="linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl("+hsv.h+" 100% 50%))";cursor.style.left=hsv.s*100+"%";cursor.style.top=(1-hsv.v)*100+"%";hue.value=Math.round(hsv.h);hex.value=draft.toUpperCase();rgbField.value=rgbText(draft);preview.style.setProperty("--swatch",draft);value.textContent=draft.toUpperCase();trigger.querySelector(".picker-trigger-swatch").style.setProperty("--swatch",current)}
     function set(h){draft=h;hsv=toHsv(h);paint()}
     function drawRecent(){recentBox.replaceChildren();recent.forEach(h=>{let b=document.createElement("button");b.type="button";b.className="recent-color";b.style.setProperty("--swatch",h);b.title=h;b.setAttribute("aria-label","انتخاب "+h);b.onclick=()=>set(h);recentBox.append(b)})}
-    function close(){pop.hidden=true;trigger.setAttribute("aria-expanded","false")}
-    function open(){rememberSelection();document.querySelectorAll(".color-popover:not([hidden])").forEach(p=>{p.hidden=true;p.closest(".color-picker-wrap").querySelector(".picker-trigger").setAttribute("aria-expanded","false")});draft=current;hsv=toHsv(current);paint();drawRecent();pop.hidden=false;trigger.setAttribute("aria-expanded","true")}
-    trigger.addEventListener("pointerdown",rememberSelection,true);
-    trigger.addEventListener("mousedown",event=>{event.preventDefault();rememberSelection()});
+    function close(){
+      pop.hidden=true;
+      trigger.setAttribute("aria-expanded","false");
+      pickerSelectionLocked=false;
+    }
+    function open(){
+      document.querySelectorAll(".color-popover:not([hidden])").forEach(p=>{
+        p.hidden=true;
+        p.closest(".color-picker-wrap").querySelector(".picker-trigger").setAttribute("aria-expanded","false");
+      });
+      draft=current;
+      hsv=toHsv(current);
+      paint();
+      drawRecent();
+      pop.hidden=false;
+      trigger.setAttribute("aria-expanded","true");
+    }
+    trigger.addEventListener("pointerdown",()=>{
+      rememberSelection();
+      pickerSelectionLocked=true;
+    },true);
+    trigger.addEventListener("mousedown",event=>event.preventDefault());
     pop.addEventListener("mousedown",event=>{
       if(event.target.closest("button")) event.preventDefault();
     });
@@ -559,8 +580,19 @@
     rgbField.onchange=()=>{let h=parse(rgbField.value);if(h)set(h);else paint()};paint();
   }
   setupPicker("textColorPicker","#292a25","color","foreColor");setupPicker("highlightColorPicker","#fff1a8","background-color","hiliteColor");
-  document.addEventListener("pointerdown",e=>{if(!e.target.closest(".color-picker-wrap"))document.querySelectorAll(".color-popover:not([hidden])").forEach(p=>{p.hidden=true;p.closest(".color-picker-wrap").querySelector(".picker-trigger").setAttribute("aria-expanded","false")})});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".color-popover:not([hidden])").forEach(p=>{p.hidden=true;p.closest(".color-picker-wrap").querySelector(".picker-trigger").setAttribute("aria-expanded","false")})});
+  function closeOpenColorPickers(){
+    document.querySelectorAll(".color-popover:not([hidden])").forEach(p=>{
+      p.hidden=true;
+      p.closest(".color-picker-wrap").querySelector(".picker-trigger").setAttribute("aria-expanded","false");
+    });
+    pickerSelectionLocked=false;
+  }
+  document.addEventListener("pointerdown",event=>{
+    if(!event.target.closest(".color-picker-wrap")) closeOpenColorPickers();
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape") closeOpenColorPickers();
+  });
 
   function selectedBlocks() {
     const selection = window.getSelection();
