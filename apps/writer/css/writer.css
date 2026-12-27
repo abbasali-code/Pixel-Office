@@ -390,3 +390,12 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .editor-toolbar .direction-button span { display: none !important; }
   .editor-toolbar .direction-button svg { width: 19px; height: 19px; }
 }
+
+ 
+/* Pixel Writer 0.5 Beta — undo and redo controls */
+.history-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.history-button:disabled { opacity: .35; cursor: not-allowed; }
+@media (max-width: 680px) {
+  .history-button { width: 34px; min-width: 34px; height: 34px; min-height: 34px; }
+  .history-button svg { width: 16px; height: 16px; }
+}
