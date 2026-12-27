@@ -9,8 +9,6 @@
   const italicButton = document.getElementById("italicButton");
   const underlineButton = document.getElementById("underlineButton");
   const fontSizeSelect = document.getElementById("fontSizeSelect");
-  const textColorInput = document.getElementById("textColorInput");
-  const highlightColorInput = document.getElementById("highlightColorInput");
   let savedRange = null;
 
   function rememberSelection() {
@@ -95,6 +93,37 @@
     editor.focus();
   }
 
+
+  const RECENT_KEY="pixel-writer-recent-colors-v1",defaults=["#292a25","#fff1a8","#f5c84c","#e7f0ff","#d9ead3"],clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const norm=v=>{let s=v.trim().replace(/^#/,"");if(/^[0-9a-f]{3}$/i.test(s))s=s.split("").map(x=>x+x).join("");return /^[0-9a-f]{6}$/i.test(s)?"#"+s.toLowerCase():null};
+  const parse=v=>{let h=norm(v);if(h)return h;let m=v.trim().match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i);if(!m)return null;let a=m.slice(1).map(Number);return a.some(n=>n>255)?null:"#"+a.map(n=>n.toString(16).padStart(2,"0")).join("")};
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),rgbText=h=>"rgb("+rgb(h).join(", ")+")";
+  const toHsv=h=>{let [r,g,b]=rgb(h).map(x=>x/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,H=0;if(d){if(M===r)H=((g-b)/d)%6;else if(M===g)H=(b-r)/d+2;else H=(r-g)/d+4;H=(H*60+360)%360}return{h:H,s:M?d/M:0,v:M}};
+  const toHex=(h,s,v)=>{let C=v*s,X=C*(1-Math.abs((h/60)%2-1)),m=v-C,a=h<60?[C,X,0]:h<120?[X,C,0]:h<180?[0,C,X]:h<240?[0,X,C]:h<300?[X,0,C]:[C,0,X];return "#"+a.map(n=>Math.round((n+m)*255).toString(16).padStart(2,"0")).join("")};
+  let recent=(()=>{try{return [...new Set([...JSON.parse(localStorage.getItem(RECENT_KEY)||"[]"),...defaults].filter(norm))].slice(0,12)}catch{return defaults}})();
+  function rememberColor(h){recent=[h,...recent.filter(x=>x!==h)].slice(0,12);try{localStorage.setItem(RECENT_KEY,JSON.stringify(recent))}catch{}}
+  function setupPicker(id,initial,property,command){
+    const w=document.querySelector('[data-picker="'+id+'"]'),trigger=w.querySelector(".picker-trigger"),pop=w.querySelector(".color-popover"),plane=w.querySelector(".color-plane"),cursor=w.querySelector(".color-plane-cursor"),hue=w.querySelector(".hue-slider"),hex=w.querySelector(".hex-input"),rgbField=w.querySelector(".rgb-input"),preview=w.querySelector(".picker-preview"),value=w.querySelector(".picker-preview-value"),recentBox=w.querySelector(".recent-colors");
+    let current=initial,draft=initial,hsv=toHsv(initial);
+    function paint(){plane.style.backgroundImage="linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl("+hsv.h+" 100% 50%))";cursor.style.left=hsv.s*100+"%";cursor.style.top=(1-hsv.v)*100+"%";hue.value=Math.round(hsv.h);hex.value=draft.toUpperCase();rgbField.value=rgbText(draft);preview.style.setProperty("--swatch",draft);value.textContent=draft.toUpperCase();trigger.querySelector(".picker-trigger-swatch").style.setProperty("--swatch",current)}
+    function set(h){draft=h;hsv=toHsv(h);paint()}
+    function drawRecent(){recentBox.replaceChildren();recent.forEach(h=>{let b=document.createElement("button");b.type="button";b.className="recent-color";b.style.setProperty("--swatch",h);b.title=h;b.setAttribute("aria-label","انتخاب "+h);b.onclick=()=>set(h);recentBox.append(b)})}
+    function close(){pop.hidden=true;trigger.setAttribute("aria-expanded","false")}
+    function open(){rememberSelection();document.querySelectorAll(".color-popover:not([hidden])").forEach(p=>{p.hidden=true;p.closest(".color-picker-wrap").querySelector(".picker-trigger").setAttribute("aria-expanded","false")});draft=current;hsv=toHsv(current);paint();drawRecent();pop.hidden=false;trigger.setAttribute("aria-expanded","true")}
+    trigger.addEventListener("pointerdown",rememberSelection);trigger.addEventListener("mousedown",e=>{e.preventDefault();rememberSelection()});trigger.onclick=()=>pop.hidden?open():close();
+    w.querySelector(".picker-close").onclick=close;w.querySelector(".picker-cancel").onclick=close;
+    w.querySelector(".picker-apply").onclick=()=>{current=draft;rememberColor(current);applyInlineStyle(property,current,command);close()};
+    w.querySelector(".save-color-button").onclick=()=>{rememberColor(draft);drawRecent()};
+    function move(e){let r=plane.getBoundingClientRect();hsv.s=clamp((e.clientX-r.left)/r.width,0,1);hsv.v=1-clamp((e.clientY-r.top)/r.height,0,1);draft=toHex(hsv.h,hsv.s,hsv.v);paint()}
+    plane.onpointerdown=e=>{plane.setPointerCapture(e.pointerId);move(e)};plane.onpointermove=e=>{if(plane.hasPointerCapture(e.pointerId))move(e)};
+    hue.oninput=()=>{hsv.h=+hue.value;draft=toHex(hsv.h,hsv.s,hsv.v);paint()};
+    hex.oninput=()=>{let h=norm(hex.value);if(h)set(h)};hex.onchange=()=>{let h=norm(hex.value);if(h)set(h);else paint()};
+    rgbField.onchange=()=>{let h=parse(rgbField.value);if(h)set(h);else paint()};paint();
+  }
+  setupPicker("textColorPicker","#292a25","color","foreColor");setupPicker("highlightColorPicker","#fff1a8","background-color","hiliteColor");
+  document.addEventListener("pointerdown",e=>{if(!e.target.closest(".color-picker-wrap"))document.querySelectorAll(".color-popover:not([hidden])").forEach(p=>{p.hidden=true;p.closest(".color-picker-wrap").querySelector(".picker-trigger").setAttribute("aria-expanded","false")})});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".color-popover:not([hidden])").forEach(p=>{p.hidden=true;p.closest(".color-picker-wrap").querySelector(".picker-trigger").setAttribute("aria-expanded","false")})});
+
   function setDirection(direction) {
     const isRtl = direction === "rtl";
     editor.setAttribute("dir", direction);
@@ -124,21 +153,6 @@
 
   fontSizeSelect.addEventListener("mousedown", rememberSelection);
 
-  [textColorInput, highlightColorInput].forEach((input) => {
-    input.addEventListener("pointerdown", rememberSelection);
-    input.addEventListener("mousedown", rememberSelection);
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") rememberSelection();
-    });
-  });
-
-  textColorInput.addEventListener("change", () => {
-    applyInlineStyle("color", textColorInput.value, "foreColor");
-  });
-
-  highlightColorInput.addEventListener("change", () => {
-    applyInlineStyle("background-color", highlightColorInput.value, "hiliteColor");
-  });
   fontSizeSelect.addEventListener("change", () => {
     restoreSelection();
     document.execCommand("fontSize", false, "7");
