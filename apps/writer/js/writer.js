@@ -55,8 +55,21 @@
     updateHistoryButtons();
   }
 
-  function undo() { restoreHistory(historyIndex - 1); }
-  function redo() { restoreHistory(historyIndex + 1); }
+  function flushHistory() {
+    window.clearTimeout(historyTimer);
+    historyTimer = null;
+    saveHistory();
+  }
+
+  function undo() {
+    flushHistory();
+    restoreHistory(historyIndex - 1);
+  }
+
+  function redo() {
+    flushHistory();
+    restoreHistory(historyIndex + 1);
+  }
 
   undoButton.addEventListener("mousedown", event => event.preventDefault());
   redoButton.addEventListener("mousedown", event => event.preventDefault());
