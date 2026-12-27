@@ -74,6 +74,10 @@
 
   document.querySelectorAll("[data-app]").forEach((button) => {
     button.addEventListener("click", () => {
+      if (button.dataset.app === "writer") {
+        window.location.href = "./apps/writer/index.html";
+        return;
+      }
       const item = appInfo[button.dataset.app];
       if (!item) return;
       document.getElementById("dialogTitle").textContent = item.title;

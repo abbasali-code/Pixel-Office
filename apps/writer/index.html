@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f3">
+  <meta name="description" content="Pixel Writer 0.1 Beta — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
+  <link rel="preload" href="../../assets/fonts/estedad/Estedad-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="./css/writer.css">
+  <title>Pixel Writer | Pixel Office</title>
+</head>
+<body>
+  <header class="writer-topbar">
+    <div class="topbar-brand">
+      <a class="back-link" href="../../dashboard.html" aria-label="بازگشت به داشبورد">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <span class="brand-mark">P</span>
+      <div class="brand-name"><strong>Pixel Writer</strong><span>Pixel Office</span></div>
+    </div>
+
+    <div class="version-group" aria-label="نسخه‌های نرم‌افزار">
+      <span class="version-pill writer-version"><i></i> Writer <b>0.1 Beta</b></span>
+      <span class="version-pill engine-version"><i></i> Engine <b>0.1 Beta</b></span>
+    </div>
+
+    <div class="topbar-status"><span class="status-dot"></span><span>محیط آزمایشی</span></div>
+  </header>
+
+  <main class="workspace">
+    <section class="document-heading" aria-label="مشخصات سند">
+      <div>
+        <span class="eyebrow">سند جدید</span>
+        <h1>بدون عنوان</h1>
+      </div>
+      <div class="document-meta"><span class="page-indicator">صفحه ۱</span><span class="meta-separator"></span><span>سند خالی</span></div>
+    </section>
+
+    <section class="editor-shell" aria-label="محیط نوشتن">
+      <div class="editor-toolbar">
+        <div class="toolbar-label"><span class="toolbar-mark">A</span><span>جهت نوشتار</span></div>
+        <div class="direction-controls" role="group" aria-label="انتخاب جهت نوشتار">
+          <button class="direction-button is-active" id="rtlButton" type="button" aria-pressed="true" title="راست‌به‌چپ">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6H8a3 3 0 0 0 0 6h12M20 6l-4-4m4 4-4 4M4 18h16M4 14l-2 4 2 4"/></svg>
+            <span>راست‌چین</span>
+          </button>
+          <button class="direction-button" id="ltrButton" type="button" aria-pressed="false" title="چپ‌به‌راست">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12a3 3 0 0 1 0 6H4M4 6l4-4M4 6l4 4M4 18h16m0-4 2 4-2 4"/></svg>
+            <span>چپ‌چین</span>
+          </button>
+        </div>
+        <span class="toolbar-hint">می‌توانی فارسی و انگلیسی بنویسی</span>
+      </div>
+
+      <div class="paper-stage">
+        <article class="paper" aria-label="صفحه سند">
+          <div
+            class="writing-area"
+            id="writingArea"
+            contenteditable="true"
+            role="textbox"
+            aria-label="متن سند"
+            aria-multiline="true"
+            aria-placeholder="نوشتن را از اینجا شروع کن..."
+            spellcheck="true"
+            lang="fa"
+            dir="rtl"
+            data-placeholder="نوشتن را از اینجا شروع کن..."
+          ></div>
+          <span class="paper-page-number" aria-hidden="true">۱</span>
+        </article>
+      </div>
+    </section>
+
+    <footer class="writer-footer">
+      <span><i class="footer-dot"></i> آماده نوشتن</span>
+      <span>Pixel Writer · نسخه آزمایشی</span>
+      <span id="directionStatus">جهت نوشتار: راست‌به‌چپ</span>
+    </footer>
+  </main>
+
+  <script src="./js/writer.js" defer></script>
+</body>
+</html>
