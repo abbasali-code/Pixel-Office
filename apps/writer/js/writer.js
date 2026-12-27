@@ -8,6 +8,11 @@
   const documentTitleInput = document.getElementById("documentTitle");
   const documentSaveStatus = document.getElementById("documentSaveStatus");
   const documentLastEdited = document.getElementById("documentLastEdited");
+
+  // Wait for the saved local document before accepting new edits.
+  editor.setAttribute("contenteditable", "false");
+  editor.setAttribute("aria-disabled", "true");
+  documentTitleInput.disabled = true;
   const boldButton = document.getElementById("boldButton");
   const italicButton = document.getElementById("italicButton");
   const underlineButton = document.getElementById("underlineButton");
@@ -1097,6 +1102,9 @@
         attributes: true
       });
 
+      documentTitleInput.disabled = false;
+      editor.setAttribute("contenteditable", "true");
+      editor.removeAttribute("aria-disabled");
       documentStorageReady = true;
 
       if (!savedDocument) {
@@ -1108,6 +1116,9 @@
     } catch (error) {
       console.error("Pixel Writer: IndexedDB initialization failed.", error);
       documentStorageReady = false;
+      documentTitleInput.disabled = false;
+      editor.setAttribute("contenteditable", "true");
+      editor.removeAttribute("aria-disabled");
       setDocumentSaveStatus("error", "ذخیره‌سازی در دسترس نیست");
       documentLastEdited.textContent = "ذخیره خودکار فعال نشد";
     }
