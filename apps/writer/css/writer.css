@@ -366,53 +366,27 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .editor-toolbar .direction-button svg { width: 19px; height: 19px; }
 }
 
-
-/* Mobile: flatten all writer tools into one compact horizontal toolbar. */
+/* Mobile: keep direction buttons inside the existing text-formatting group. */
 @media screen and (max-width: 900px), (pointer: coarse) {
-  .editor-toolbar {
-    display: flex !important;
-    flex-flow: row nowrap !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 5px !important;
-    width: 100% !important;
-    min-height: 48px !important;
-    padding: 5px 7px !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    white-space: nowrap !important;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .editor-toolbar::-webkit-scrollbar { display: none; }
-  .editor-toolbar .format-controls,
-  .editor-toolbar .paragraph-controls {
-    display: contents !important;
-  }
-  .editor-toolbar .toolbar-divider { flex: 0 0 1px !important; height: 23px !important; margin: 0 2px !important; }
-  .editor-toolbar .format-button,
-  .editor-toolbar .paragraph-button {
-    flex: 0 0 34px !important;
-    width: 34px !important;
-    min-width: 34px !important;
-    height: 34px !important;
-    min-height: 34px !important;
-    padding: 0 !important;
-  }
-  .editor-toolbar .font-size-control,
-  .editor-toolbar .line-height-control,
-  .editor-toolbar .color-picker-wrap,
+  .editor-toolbar .direction-label { display: none !important; }
   .editor-toolbar .direction-controls {
-    flex: 0 0 auto !important;
+    display: inline-flex !important;
     width: auto !important;
+    flex: 0 0 auto !important;
+    grid-template-columns: none !important;
+    gap: 3px !important;
+    padding: 3px !important;
     margin: 0 !important;
   }
-  .editor-toolbar .font-size-control,
-  .editor-toolbar .line-height-control { gap: 4px !important; padding: 0 3px !important; }
-  .editor-toolbar .font-size-control select,
-  .editor-toolbar .line-height-control select { max-width: 48px !important; }
-  .editor-toolbar .color-control,
-  .editor-toolbar .picker-trigger { min-height: 34px !important; padding: 0 6px !important; gap: 4px !important; }
-  .editor-toolbar .direction-controls { gap: 2px !important; padding: 2px !important; }
-  .editor-toolbar .direction-button { flex: 0 0 34px !important; width: 34px !important; min-width: 34px !important; max-width: 34px !important; min-height: 34px !important; }
+  .editor-toolbar .direction-button {
+    width: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+    min-height: 38px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    justify-content: center !important;
+  }
+  .editor-toolbar .direction-button span { display: none !important; }
+  .editor-toolbar .direction-button svg { width: 19px; height: 19px; }
 }
