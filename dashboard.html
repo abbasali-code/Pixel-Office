@@ -189,7 +189,7 @@
                 <span class="section-kicker">آخرین فعالیت‌ها</span>
                 <h2 id="recentTitle">فایل‌های اخیر</h2>
               </div>
-              <button class="text-button" type="button" data-dialog="filesDialog">درباره فایل‌ها</button>
+              <div class="recent-panel-actions"><a class="text-button recent-new-document" href="./apps/writer/index.html?new=1">+ سند جدید</a><button class="text-button" type="button" data-dialog="filesDialog">درباره فایل‌ها</button></div>
             </div>
             <div class="empty-state" id="recentFilesEmpty" aria-live="polite">
               <div class="empty-illustration" aria-hidden="true">
@@ -247,12 +247,12 @@
     <div class="dialog-symbol">▤</div>
     <span class="section-kicker">فایل‌های من</span>
     <h2>مدیریت فایل‌ها در راه است</h2>
-    <p>در حال حاضر آخرین سند Pixel Writer به‌صورت محلی ذخیره می‌شود و از بخش «فایل‌های اخیر» قابل بازکردن است. مدیریت چند سند در نسخه‌های بعدی اضافه خواهد شد.</p>
+    <p>سندهای Pixel Writer فقط در حافظه محلی همین مرورگر ذخیره می‌شوند. می‌توانی هر تعداد سند بسازی؛ در این بخش فقط ۱۰ سند آخر برای دسترسی سریع نمایش داده می‌شوند.</p>
     <button class="dialog-confirm" type="button" data-close-dialog>متوجه شدم</button>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/js/dashboard.js?v=20261227-recent-files" defer></script>
+  <script src="./assets/js/dashboard.js?v=20261227-recent-files-multidoc" defer></script>
 </body>
 </html>
