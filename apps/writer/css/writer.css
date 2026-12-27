@@ -399,3 +399,36 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .history-button { width: 34px; min-width: 34px; height: 34px; min-height: 34px; }
   .history-button svg { width: 16px; height: 16px; }
 }
+
+
+/* Word-like quick access history controls in the top application bar */
+.topbar-history {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: 10px;
+  padding-inline-start: 9px;
+  border-inline-start: 1px solid var(--line);
+}
+.topbar-history .history-button {
+  display: grid;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #68685f;
+  cursor: pointer;
+}
+.topbar-history .history-button:hover:not(:disabled) { background: #f5f2e7; color: #29291f; }
+.topbar-history .history-button:disabled { opacity: .35; cursor: default; }
+.topbar-history .history-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 680px) {
+  .topbar-brand { gap: 7px; }
+  .topbar-history { margin-inline-start: 3px; padding-inline-start: 4px; }
+  .topbar-history .history-button { width: 28px; min-width: 28px; height: 28px; min-height: 28px; }
+}
