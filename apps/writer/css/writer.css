@@ -309,3 +309,18 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .paper { padding-inline: 15px; }
   .document-meta { font-size: 8px; }
 }
+
+
+/* Mobile direction controls: icon-only, with clearer RTL/LTR symbols */
+@media (max-width: 680px) {
+  .direction-label { display: none; }
+  .direction-button {
+    width: 44px;
+    min-width: 44px;
+    min-height: 40px;
+    padding: 0;
+    gap: 0;
+  }
+  .direction-button span { display: none; }
+  .direction-button svg { width: 20px; height: 20px; }
+}
