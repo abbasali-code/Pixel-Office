@@ -6,8 +6,8 @@
 
 یک محیط نوشتن ساده، سبک و راست‌چین؛ در حال توسعه به‌عنوان بخشی از Pixel Office.
 
-[![Version](https://img.shields.io/badge/Writer-0.7%20Beta-F2D36B?style=flat-square)](./)
-[![Engine](https://img.shields.io/badge/Engine-0.7%20Beta-64748B?style=flat-square)](./)
+[![Version](https://img.shields.io/badge/Writer-1.0%20Beta-F2D36B?style=flat-square)](./)
+[![Engine](https://img.shields.io/badge/Engine-1.0%20Beta-64748B?style=flat-square)](./)
 [![Status](https://img.shields.io/badge/Status-Beta-E8B84A?style=flat-square)](./)
 
 [اجرای Pixel Writer](https://abbasali-code.github.io/Pixel-Office/apps/writer/) · [مخزن Pixel Office](https://github.com/abbasali-code/Pixel-Office)
@@ -49,6 +49,19 @@ writer/
 ```
 
 ## 📚 تاریخچه نسخه‌ها
+
+### 🔤 1.0 Beta — Font Manager
+**نوع انتشار:** قابلیت جدید
+
+- اضافه‌شدن انتخابگر فونت اختصاصی به نوار ابزار Writer
+- فونت پیش‌فرض Estedad و فهرست ۱۰ فونت رایگان مناسب متن فارسی
+- پیش‌نمایش نمونه فارسی برای هر فونت و جست‌وجوی سریع
+- امکان واردکردن فایل‌های WOFF2، TTF و OTF
+- ذخیره فونت‌های واردشده در IndexedDB مرورگر و بارگذاری دوباره پس از بازکردن Writer
+- محدودیت حداکثر ۱۰۰ فونت وارداتی و سقف ۱۵ مگابایت برای هر فایل
+- امکان حذف فونت‌های واردشده
+- اعمال فونت روی متن انتخاب‌شده یا محل تایپ فعلی
+- فونت‌های فهرست آماده از CDN دریافت می‌شوند؛ فونت‌های واردشده به‌صورت محلی ذخیره می‌شوند
 
 ### 🗑️ 0.9 Beta — Document Management & Fixed Recent List
 **نوع انتشار:** بهبود مدیریت سندها و عملکرد
