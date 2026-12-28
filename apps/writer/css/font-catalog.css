@@ -6,4 +6,10 @@
 @import url("https://cdn.jsdelivr.net/gh/rastikerdar/gandom-font@master/dist/font-face.css");
 @import url("https://cdn.jsdelivr.net/gh/rastikerdar/tanha-font@master/dist/font-face.css");
 @import url("https://cdn.jsdelivr.net/gh/rastikerdar/parastoo-font@master/dist/font-face.css");
-@font-face {\n  font-family: "IranNastaliq";\n  src: url("https://cdn.jsdelivr.net/gh/font-store/font-IranNastaliq@master/WebFonts/IranNastaliq-Web.woff2") format("woff2");\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n}
+@font-face {
+  font-family: "IranNastaliq";
+  src: url("https://cdn.jsdelivr.net/gh/font-store/font-IranNastaliq@master/WebFonts/IranNastaliq-Web.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
