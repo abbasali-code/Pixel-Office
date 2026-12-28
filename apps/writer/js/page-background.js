@@ -17,20 +17,16 @@
   const status = document.getElementById("pageBgStatus");
   const resetImage = document.getElementById("pageBgResetImage");
   const removeImage = document.getElementById("pageBgRemoveImage");
-  const controls = {
-    width: document.getElementById("pageBgWidth"),
-    height: document.getElementById("pageBgHeight"),
-    x: document.getElementById("pageBgX"),
-    y: document.getElementById("pageBgY"),
-    opacity: document.getElementById("pageBgOpacity")
-  };
-  const outputs = {
-    width: document.getElementById("pageBgWidthValue"),
-    height: document.getElementById("pageBgHeightValue"),
-    x: document.getElementById("pageBgXValue"),
-    y: document.getElementById("pageBgYValue"),
-    opacity: document.getElementById("pageBgOpacityValue")
-  };
+  const selection = document.getElementById("pageBackgroundSelection");
+  const controls = { opacity: document.getElementById("pageBgOpacity") };
+  const outputs = { opacity: document.getElementById("pageBgOpacityValue") };
+  const zoomRange = document.getElementById("zoomRange");
+  const zoomValue = document.getElementById("zoomValue");
+  const zoomOutButton = document.getElementById("zoomOutButton");
+  const zoomInButton = document.getElementById("zoomInButton");
+  const zoomResetButton = document.getElementById("zoomResetButton");
+  let zoom = 100;
+  let dragState = null;
   const numberFa = new Intl.NumberFormat("fa-IR");
   const presets = {
     plain: { name: "سفید", background: "#ffffff" },
@@ -50,14 +46,10 @@
     status.dataset.state = error ? "error" : "normal";
   }
   function updateOutputs() {
-    for (const key of Object.keys(controls)) {
-      outputs[key].textContent = key === "opacity"
-        ? numberFa.format(Number(controls[key].value)) + "٪"
-        : numberFa.format(Number(controls[key].value)) + " px";
-    }
+    outputs.opacity.textContent = numberFa.format(Number(controls.opacity.value)) + "٪";
   }
   function syncControls() {
-    for (const key of Object.keys(controls)) controls[key].value = String(state[key]);
+    controls.opacity.value = String(state.opacity);
     updateOutputs();
     imageTools.hidden = !state.image;
     colorInput.value = state.color || "#ffffff";
@@ -86,7 +78,13 @@
       image.style.left = (Number(state.x) || 0) + "px";
       image.style.top = (Number(state.y) || 0) + "px";
       image.style.opacity = String(Math.min(100, Math.max(5, Number(state.opacity) || 100)) / 100);
+      selection.hidden = false;
+      selection.style.left = image.style.left;
+      selection.style.top = image.style.top;
+      selection.style.width = image.style.width;
+      selection.style.height = image.style.height;
     } else {
+      selection.hidden = true;
       image.removeAttribute("src");
       image.style.display = "none";
       if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -163,20 +161,91 @@
     announceChange();
   });
   imageInput.addEventListener("change", () => applyImageFile(imageInput.files && imageInput.files[0]));
-  for (const key of Object.keys(controls)) {
-    controls[key].addEventListener("input", () => {
-      state[key] = Number(controls[key].value);
-      updateOutputs();
-      if (state.image) {
-        if (key === "width") image.style.width = state.width + "px";
-        if (key === "height") image.style.height = state.height + "px";
-        if (key === "x") image.style.left = state.x + "px";
-        if (key === "y") image.style.top = state.y + "px";
-        if (key === "opacity") image.style.opacity = String(state.opacity / 100);
-      }
-      announceChange();
-    });
+  controls.opacity.addEventListener("input", () => {
+    state.opacity = Number(controls.opacity.value);
+    updateOutputs();
+    if (state.image) image.style.opacity = String(state.opacity / 100);
+    announceChange();
+  });
+
+  function applyZoom(value) {
+    zoom = Math.max(50, Math.min(200, Math.round(value / 5) * 5));
+    paper.style.zoom = String(zoom / 100);
+    zoomRange.value = String(zoom);
+    zoomValue.textContent = numberFa.format(zoom) + "٪";
+    zoomResetButton.textContent = numberFa.format(zoom) + "٪";
   }
+  zoomRange.addEventListener("input", () => applyZoom(Number(zoomRange.value)));
+  zoomOutButton.addEventListener("click", () => applyZoom(zoom - 10));
+  zoomInButton.addEventListener("click", () => applyZoom(zoom + 10));
+  zoomResetButton.addEventListener("click", () => applyZoom(100));
+  const stage = document.querySelector(".paper-stage");
+  stage.addEventListener("wheel", event => {
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    applyZoom(zoom + (event.deltaY < 0 ? 5 : -5));
+  }, { passive: false });
+  document.addEventListener("keydown", event => {
+    if ((event.ctrlKey || event.metaKey) && (event.key === "+" || event.key === "=" || event.key === "-")) {
+      if (!stage.contains(document.activeElement) && !paper.contains(document.activeElement)) return;
+      event.preventDefault();
+      applyZoom(zoom + (event.key === "-" ? -10 : 10));
+    }
+  });
+  applyZoom(100);
+
+  selection.addEventListener("pointerdown", event => {
+    if (!state.image) return;
+    const handle = event.target.closest("[data-bg-handle]");
+    const mode = handle ? handle.dataset.bgHandle : "move";
+    event.preventDefault();
+    event.stopPropagation();
+    selection.setPointerCapture(event.pointerId);
+    dragState = {
+      pointerId: event.pointerId, mode,
+      startX: event.clientX, startY: event.clientY,
+      x: state.x, y: state.y, width: state.width, height: state.height,
+      ratio: state.width / Math.max(1, state.height)
+    };
+  });
+  selection.addEventListener("pointermove", event => {
+    if (!dragState || dragState.pointerId !== event.pointerId) return;
+    const dx = (event.clientX - dragState.startX) / (zoom / 100);
+    const dy = (event.clientY - dragState.startY) / (zoom / 100);
+    if (dragState.mode === "move") {
+      state.x = Math.round(dragState.x + dx);
+      state.y = Math.round(dragState.y + dy);
+    } else {
+      const mode = dragState.mode;
+      let width = dragState.width + (mode.includes("e") ? dx : mode.includes("w") ? -dx : 0);
+      let height = dragState.height + (mode.includes("s") ? dy : mode.includes("n") ? -dy : 0);
+      if (event.shiftKey) {
+        if (Math.abs(dx) >= Math.abs(dy)) height = width / dragState.ratio;
+        else width = height * dragState.ratio;
+      }
+      width = Math.max(20, width);
+      height = Math.max(20, height);
+      state.width = Math.round(width);
+      state.height = Math.round(height);
+      if (mode.includes("w")) state.x = Math.round(dragState.x + dragState.width - state.width);
+      if (mode.includes("n")) state.y = Math.round(dragState.y + dragState.height - state.height);
+    }
+    image.style.left = state.x + "px";
+    image.style.top = state.y + "px";
+    image.style.width = state.width + "px";
+    image.style.height = state.height + "px";
+    selection.style.left = image.style.left;
+    selection.style.top = image.style.top;
+    selection.style.width = image.style.width;
+    selection.style.height = image.style.height;
+  });
+  function finishImageDrag(event) {
+    if (!dragState || dragState.pointerId !== event.pointerId) return;
+    dragState = null;
+    announceChange();
+  }
+  selection.addEventListener("pointerup", finishImageDrag);
+  selection.addEventListener("pointercancel", finishImageDrag);
   resetImage.addEventListener("click", () => {
     if (!state.image) return;
     const url = URL.createObjectURL(state.image);
