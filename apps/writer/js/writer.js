@@ -1137,6 +1137,7 @@
       html: editor.innerHTML,
       direction: editor.getAttribute("dir") === "ltr" ? "ltr" : "rtl",
       textAlign: editor.style.textAlign || "",
+      background: window.pixelWriterBackground ? window.pixelWriterBackground.getState() : null,
       updatedAt: Date.now()
     };
   }
@@ -1216,6 +1217,7 @@
 
     documentTitleInput.value = snapshot.title || "بدون عنوان";
     editor.innerHTML = typeof snapshot.html === "string" ? snapshot.html : "";
+    if (window.pixelWriterBackground) window.pixelWriterBackground.setState(snapshot.background || null);
     const direction = snapshot.direction === "ltr" ? "ltr" : "rtl";
     editor.setAttribute("dir", direction);
     editor.style.textAlign = snapshot.textAlign ||
@@ -1599,6 +1601,8 @@
     saveTimer = null;
     saveCurrentDocument();
   });
+
+  window.addEventListener("pixelwriterbackgroundchange", scheduleDocumentSave);
 
   initializeDocumentStorage();
 })();
