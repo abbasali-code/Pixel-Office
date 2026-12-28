@@ -93,6 +93,7 @@
   }
   function applyFont(font) {
     restoreEditorSelection();
+    editor.dispatchEvent(new InputEvent("beforeinput", { bubbles: true, cancelable: true, inputType: "insertFromPaste" }));
     document.execCommand("fontName", false, font.family);
     editor.querySelectorAll("font[face]").forEach(node => {
       if (node.getAttribute("face") !== font.family) return;
@@ -106,7 +107,7 @@
     trigger.style.fontFamily = '"' + font.family.replace(/["\\]/g, "") + '", sans-serif';
     localStorage.setItem("pixel-writer-active-font", font.family);
     closePopover();
-    editor.dispatchEvent(new Event("input", { bubbles: true }));
+    editor.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste" }));
     rememberEditorSelection();
   }
   function makeFontOption(font, imported = false) {
