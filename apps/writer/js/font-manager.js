@@ -182,6 +182,7 @@
     await refreshImportedFonts();
     if (activeFontName.textContent === font.name) {
       activeFontName.textContent = DEFAULT_FONT;
+      trigger.style.fontFamily = '"Estedad", sans-serif';
     }
     setStatus("فونت حذف شد؛ متن‌های وابسته با فونت جایگزین نمایش داده می‌شوند.", "success");
   }
