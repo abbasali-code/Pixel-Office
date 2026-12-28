@@ -102,10 +102,8 @@
       while (node.firstChild) span.append(node.firstChild);
       node.replaceWith(span);
     });
-    editor.style.fontFamily = '"' + font.family.replace(/["\\]/g, "") + '", Tahoma, sans-serif';
     activeFontName.textContent = font.name;
     trigger.style.fontFamily = '"' + font.family.replace(/["\\]/g, "") + '", sans-serif';
-    localStorage.setItem("pixel-writer-active-font", font.family);
     closePopover();
     editor.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste" }));
     rememberEditorSelection();
@@ -183,9 +181,7 @@
     loadedFaces.delete(id);
     await refreshImportedFonts();
     if (activeFontName.textContent === font.name) {
-      editor.style.fontFamily = '"Estedad", Tahoma, sans-serif';
       activeFontName.textContent = DEFAULT_FONT;
-      localStorage.setItem("pixel-writer-active-font", DEFAULT_FONT);
     }
     setStatus("فونت حذف شد؛ متن‌های وابسته با فونت جایگزین نمایش داده می‌شوند.", "success");
   }
@@ -256,11 +252,8 @@
     try {
       await openDatabase();
       await refreshImportedFonts();
-      const saved = localStorage.getItem("pixel-writer-active-font") || DEFAULT_FONT;
-      const font = [...builtInFonts, ...importedFonts].find(item => item.family === saved || item.name === saved) || builtInFonts[0];
-      editor.style.fontFamily = '"' + font.family + '", Tahoma, sans-serif';
-      trigger.style.fontFamily = '"' + font.family + '", sans-serif';
-      activeFontName.textContent = font.name;
+      activeFontName.textContent = DEFAULT_FONT;
+      trigger.style.fontFamily = '"Estedad", sans-serif';
     } catch (error) {
       console.error("Pixel Writer: font manager initialization failed.", error);
       setStatus("مدیریت فونت در این مرورگر در دسترس نیست.", "error");
