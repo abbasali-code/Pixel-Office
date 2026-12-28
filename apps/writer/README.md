@@ -46,10 +46,12 @@ writer/
 ├── css/
 │   ├── writer.css
 │   ├── font-manager.css
-│   └── font-catalog.css
+│   ├── font-catalog.css
+│   └── page-background.css
 └── js/
     ├── writer.js
-    └── font-manager.js
+    ├── font-manager.js
+    └── page-background.js
 ```
 
 ## 📚 تاریخچه نسخه‌ها
