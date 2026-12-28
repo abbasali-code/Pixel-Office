@@ -184,13 +184,6 @@
       </div>
 
       <div class="paper-stage">
-        <div class="writer-zoom" role="group" aria-label="بزرگ‌نمایی صفحه">
-          <button type="button" id="zoomOutButton" aria-label="کوچک‌نمایی" title="کوچک‌نمایی">−</button>
-          <input type="range" id="zoomRange" min="50" max="200" step="5" value="100" aria-label="میزان بزرگ‌نمایی">
-          <button type="button" id="zoomInButton" aria-label="بزرگ‌نمایی" title="بزرگ‌نمایی">＋</button>
-          <button type="button" id="zoomResetButton" title="اندازه واقعی">۱۰۰٪</button>
-          <output id="zoomValue">۱۰۰٪</output>
-        </div>
         <article class="paper" aria-label="صفحه سند">
           <div class="page-background-layer" id="pageBackgroundLayer" aria-hidden="true"><img id="pageBackgroundImage" alt=""></div>
           <div class="page-background-selection" id="pageBackgroundSelection" hidden aria-label="تغییر اندازه و جایگاه تصویر">
@@ -218,6 +211,13 @@
     <footer class="writer-footer">
       <span><i class="footer-dot"></i> آماده نوشتن</span>
       <span>Pixel Writer · نسخه ۱.۰ پایدار</span>
+      <div class="writer-zoom" role="group" aria-label="بزرگ‌نمایی صفحه">
+        <button type="button" id="zoomOutButton" aria-label="کوچک‌نمایی" title="کوچک‌نمایی">−</button>
+        <input type="range" id="zoomRange" min="50" max="200" step="5" value="100" aria-label="میزان بزرگ‌نمایی">
+        <button type="button" id="zoomInButton" aria-label="بزرگ‌نمایی" title="بزرگ‌نمایی">＋</button>
+        <button type="button" id="zoomResetButton" title="اندازه واقعی">۱۰۰٪</button>
+        <output id="zoomValue">۱۰۰٪</output>
+      </div>
       <span id="directionStatus">جهت نوشتار: راست‌به‌چپ</span>
     </footer>
   </main>
