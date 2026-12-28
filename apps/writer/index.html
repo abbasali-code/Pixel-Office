@@ -7,6 +7,8 @@
   <meta name="description" content="Pixel Writer 0.9 Beta — Multiple Local Documents — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
   <link rel="preload" href="../../assets/fonts/estedad/Estedad-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="./css/font-catalog.css">
+  <link rel="stylesheet" href="./css/font-manager.css?v=20261228-font-manager">
   <link rel="stylesheet" href="./css/writer.css?v=20261227-writer-09-doc-management">
   <title>Pixel Writer | Pixel Office</title>
 </head>
@@ -25,8 +27,8 @@
     </div>
 
     <div class="version-group" aria-label="نسخه‌های نرم‌افزار">
-      <span class="version-pill writer-version"><i></i> Writer <b>0.9 Beta</b></span>
-      <span class="version-pill engine-version"><i></i> Engine <b>0.9 Beta</b></span>
+      <span class="version-pill writer-version"><i></i> Writer <b>1.0 Beta</b></span>
+      <span class="version-pill engine-version"><i></i> Engine <b>1.0 Beta</b></span>
     </div>
 
     <div class="topbar-status"><span class="status-dot"></span><span>محیط آزمایشی</span></div>
@@ -89,6 +91,24 @@
               <option value="12">۱۲</option><option value="14" selected>۱۴</option><option value="16">۱۶</option><option value="18">۱۸</option><option value="24">۲۴</option><option value="32">۳۲</option>
             </select>
           </label>
+
+          <span class="toolbar-divider"></span>
+          <div class="font-family-control" id="fontFamilyControl">
+            <button class="font-family-trigger" id="fontFamilyButton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="fontFamilyPopover">
+              <span class="font-family-trigger-copy"><small>فونت</small><strong id="activeFontName">Estedad</strong></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+            </button>
+            <section class="font-family-popover" id="fontFamilyPopover" role="dialog" aria-label="مدیریت فونت‌ها" hidden>
+              <div class="font-popover-heading"><div><strong>انتخاب فونت</strong><small>فونت متن انتخاب‌شده یا نوشته‌های بعدی</small></div><button type="button" id="fontPopoverClose" aria-label="بستن">×</button></div>
+              <label class="font-search-wrap"><span aria-hidden="true">⌕</span><input id="fontSearchInput" type="search" placeholder="جست‌وجوی فونت..." autocomplete="off"></label>
+              <div class="font-section-title"><strong>فونت‌های داخلی</strong><span>۱۰ فونت</span></div>
+              <div class="font-options-list" id="builtInFontList"></div>
+              <div class="font-section-title imported-font-heading"><strong>فونت‌های واردشده</strong><span id="importedFontCount">۰ از ۱۰۰</span></div>
+              <div class="font-options-list imported-font-list" id="importedFontList"></div>
+              <label class="font-import-button" for="fontImportInput"><span>＋</span><span><strong>واردکردن فونت</strong><small>WOFF2، TTF، OTF · حداکثر ۱۰۰ فونت</small></span><input id="fontImportInput" type="file" accept=".woff2,.ttf,.otf,font/woff2,font/ttf,font/otf" multiple></label>
+              <p class="font-import-status" id="fontImportStatus" role="status" aria-live="polite">فونت‌های واردشده فقط در همین مرورگر ذخیره می‌شوند.</p>
+            </section>
+          </div>
           <span class="toolbar-divider"></span>
           <div class="paragraph-controls" role="group" aria-label="قالب‌بندی پاراگراف">
             <button class="paragraph-button" id="alignRightButton" type="button" aria-label="تراز راست" title="تراز راست" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M8 9h12M4 13h16M8 17h12M4 21h16"/></svg></button>
@@ -161,5 +181,6 @@
   </main>
 
   <script src="./js/writer.js?v=20261227-writer-09-doc-management2" defer></script>
+  <script src="./js/font-manager.js?v=20261228-font-manager" defer></script>
 </body>
 </html>
