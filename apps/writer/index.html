@@ -130,13 +130,8 @@
               <div class="page-bg-section page-bg-color-row"><label for="pageBgColor">رنگ دلخواه</label><input id="pageBgColor" type="color" value="#ffffff"><span id="pageBgColorValue">#FFFFFF</span></div>
               <div class="page-bg-section"><label class="page-bg-upload" for="pageBgImageInput"><span>＋</span><span><strong>انتخاب تصویر پس‌زمینه</strong><small>PNG، JPG، WEBP و GIF · حداکثر ۱۵ مگابایت</small></span><input id="pageBgImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label></div>
               <div class="page-bg-image-tools" id="pageBgImageTools" hidden>
-                <div class="page-bg-section"><div class="page-bg-section-title"><strong>اندازه تصویر</strong><button id="pageBgResetImage" type="button">بازنشانی اندازه</button></div>
-                  <label class="page-bg-range"><span>عرض</span><input id="pageBgWidth" type="range" min="20" max="2000" step="1" value="500"><output id="pageBgWidthValue">۵۰۰ px</output></label>
-                  <label class="page-bg-range"><span>ارتفاع</span><input id="pageBgHeight" type="range" min="20" max="2000" step="1" value="500"><output id="pageBgHeightValue">۵۰۰ px</output></label>
-                </div>
-                <div class="page-bg-section"><strong>جایگاه تصویر</strong>
-                  <label class="page-bg-range"><span>افقی</span><input id="pageBgX" type="range" min="-1000" max="2000" step="1" value="147"><output id="pageBgXValue">۱۴۷ px</output></label>
-                  <label class="page-bg-range"><span>عمودی</span><input id="pageBgY" type="range" min="-1000" max="2000" step="1" value="120"><output id="pageBgYValue">۱۲۰ px</output></label>
+                <div class="page-bg-section"><div class="page-bg-section-title"><strong>تنظیم تصویر</strong><button id="pageBgResetImage" type="button">بازنشانی اندازه و جایگاه</button></div>
+                  <p class="page-bg-hint">برای جابه‌جایی، تصویر را بکش؛ برای تغییر اندازه، دستگیره‌های دور آن را بکش.</p>
                   <label class="page-bg-range"><span>شفافیت</span><input id="pageBgOpacity" type="range" min="5" max="100" step="1" value="100"><output id="pageBgOpacityValue">۱۰۰٪</output></label>
                 </div>
                 <button class="page-bg-remove-image" id="pageBgRemoveImage" type="button">حذف تصویر پس‌زمینه</button>
@@ -189,8 +184,19 @@
       </div>
 
       <div class="paper-stage">
+        <div class="writer-zoom" role="group" aria-label="بزرگ‌نمایی صفحه">
+          <button type="button" id="zoomOutButton" aria-label="کوچک‌نمایی" title="کوچک‌نمایی">−</button>
+          <input type="range" id="zoomRange" min="50" max="200" step="5" value="100" aria-label="میزان بزرگ‌نمایی">
+          <button type="button" id="zoomInButton" aria-label="بزرگ‌نمایی" title="بزرگ‌نمایی">＋</button>
+          <button type="button" id="zoomResetButton" title="اندازه واقعی">۱۰۰٪</button>
+          <output id="zoomValue">۱۰۰٪</output>
+        </div>
         <article class="paper" aria-label="صفحه سند">
           <div class="page-background-layer" id="pageBackgroundLayer" aria-hidden="true"><img id="pageBackgroundImage" alt=""></div>
+          <div class="page-background-selection" id="pageBackgroundSelection" hidden aria-label="تغییر اندازه و جایگاه تصویر">
+            <button type="button" data-bg-handle="nw" aria-label="تغییر اندازه از گوشه بالا راست"></button><button type="button" data-bg-handle="n" aria-label="تغییر اندازه از بالا"></button><button type="button" data-bg-handle="ne" aria-label="تغییر اندازه از گوشه بالا چپ"></button>
+            <button type="button" data-bg-handle="e" aria-label="تغییر اندازه از راست"></button><button type="button" data-bg-handle="se" aria-label="تغییر اندازه از گوشه پایین چپ"></button><button type="button" data-bg-handle="s" aria-label="تغییر اندازه از پایین"></button><button type="button" data-bg-handle="sw" aria-label="تغییر اندازه از گوشه پایین راست"></button><button type="button" data-bg-handle="w" aria-label="تغییر اندازه از چپ"></button>
+          </div>
           <div
             class="writing-area"
             id="writingArea"
