@@ -43,9 +43,12 @@ writer/
 ├── README.md
 ├── index.html
 ├── css/
-│   └── writer.css
+│   ├── writer.css
+│   ├── font-manager.css
+│   └── font-catalog.css
 └── js/
-    └── writer.js
+    ├── writer.js
+    └── font-manager.js
 ```
 
 ## 📚 تاریخچه نسخه‌ها
@@ -54,7 +57,7 @@ writer/
 **نوع انتشار:** قابلیت جدید
 
 - اضافه‌شدن انتخابگر فونت اختصاصی به نوار ابزار Writer
-- فونت پیش‌فرض Estedad و فهرست ۱۰ فونت فارسی رایگان و آزاد، از جمله ایران‌نستعلیق برای متن‌های خوشنویسانه
+- فونت پیش‌فرض Estedad و فهرست ۱۰ فونت فارسی رایگان: Estedad، Lalezar، Vazirmatn، Shabnam، Samim، Sahel، Gandom، Tanha، Parastoo و Iran Nastaliq
 - پیش‌نمایش نمونه فارسی برای هر فونت و جست‌وجوی سریع
 - امکان واردکردن فایل‌های WOFF2، TTF و OTF
 - ذخیره فونت‌های واردشده در IndexedDB مرورگر و بارگذاری دوباره پس از بازکردن Writer
