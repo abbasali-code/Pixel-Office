@@ -29,7 +29,7 @@
     { name: "Gandom", family: "Gandom" },
     { name: "Tanha", family: "Tanha" },
     { name: "Parastoo", family: "Parastoo" },
-    { name: "Markazi Text", family: "Markazi Text" }
+    { name: "Iran Nastaliq", family: "IranNastaliq" }
   ];
   let database = null;
   let savedRange = null;
