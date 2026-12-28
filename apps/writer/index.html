@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f3">
-  <meta name="description" content="Pixel Writer 1.0 Beta — Font Manager — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
+  <meta name="description" content="Pixel Writer 1.0 Beta — Font Manager & Page Background — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
   <link rel="preload" href="../../assets/fonts/estedad/Estedad-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="./css/font-catalog.css?v=20261228-font-catalog">
   <link rel="stylesheet" href="./css/font-manager.css?v=20261228-font-manager">
+  <link rel="stylesheet" href="./css/page-background.css?v=20261228-page-bg">
   <link rel="stylesheet" href="./css/writer.css?v=20261227-writer-09-doc-management">
   <title>Pixel Writer | Pixel Office</title>
 </head>
@@ -109,6 +110,40 @@
               <p class="font-import-status" id="fontImportStatus" role="status" aria-live="polite">فونت‌های واردشده فقط در همین مرورگر ذخیره می‌شوند.</p>
             </section>
           </div>
+          <div class="page-background-control" id="pageBackgroundControl">
+            <button class="page-background-trigger" id="pageBackgroundButton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="pageBackgroundPopover" title="پس‌زمینه صفحه">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 16 11 12l3 3 2-2 2 3"/></svg>
+              <span>پس‌زمینه</span>
+            </button>
+            <section class="page-background-popover" id="pageBackgroundPopover" role="dialog" aria-label="تنظیم پس‌زمینه صفحه" hidden>
+              <div class="page-bg-heading"><div><strong>پس‌زمینه صفحه</strong><small>تنظیمات فقط برای همین سند ذخیره می‌شوند.</small></div><button id="pageBgClose" type="button" aria-label="بستن">×</button></div>
+              <div class="page-bg-section"><strong>قالب‌های آماده</strong><div class="page-bg-templates" id="pageBgTemplates">
+                <button type="button" data-bg-template="plain" class="page-bg-swatch is-active"><i class="swatch-plain"></i><span>سفید</span></button>
+                <button type="button" data-bg-template="cream" class="page-bg-swatch"><i class="swatch-cream"></i><span>کاغذ کرم</span></button>
+                <button type="button" data-bg-template="blue" class="page-bg-swatch"><i class="swatch-blue"></i><span>آبی ملایم</span></button>
+                <button type="button" data-bg-template="pink" class="page-bg-swatch"><i class="swatch-pink"></i><span>صورتی</span></button>
+                <button type="button" data-bg-template="green" class="page-bg-swatch"><i class="swatch-green"></i><span>سبز روشن</span></button>
+                <button type="button" data-bg-template="grid" class="page-bg-swatch"><i class="swatch-grid"></i><span>شبکه‌ای</span></button>
+                <button type="button" data-bg-template="dots" class="page-bg-swatch"><i class="swatch-dots"></i><span>نقطه‌ای</span></button>
+                <button type="button" data-bg-template="lined" class="page-bg-swatch"><i class="swatch-lined"></i><span>خط‌دار</span></button>
+              </div></div>
+              <div class="page-bg-section page-bg-color-row"><label for="pageBgColor">رنگ دلخواه</label><input id="pageBgColor" type="color" value="#ffffff"><span id="pageBgColorValue">#FFFFFF</span></div>
+              <div class="page-bg-section"><label class="page-bg-upload" for="pageBgImageInput"><span>＋</span><span><strong>انتخاب تصویر پس‌زمینه</strong><small>PNG، JPG، WEBP و GIF · حداکثر ۱۵ مگابایت</small></span><input id="pageBgImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label></div>
+              <div class="page-bg-image-tools" id="pageBgImageTools" hidden>
+                <div class="page-bg-section"><div class="page-bg-section-title"><strong>اندازه تصویر</strong><button id="pageBgResetImage" type="button">بازنشانی اندازه</button></div>
+                  <label class="page-bg-range"><span>عرض</span><input id="pageBgWidth" type="range" min="20" max="2000" step="1" value="500"><output id="pageBgWidthValue">۵۰۰ px</output></label>
+                  <label class="page-bg-range"><span>ارتفاع</span><input id="pageBgHeight" type="range" min="20" max="2000" step="1" value="500"><output id="pageBgHeightValue">۵۰۰ px</output></label>
+                </div>
+                <div class="page-bg-section"><strong>جایگاه تصویر</strong>
+                  <label class="page-bg-range"><span>افقی</span><input id="pageBgX" type="range" min="-1000" max="2000" step="1" value="147"><output id="pageBgXValue">۱۴۷ px</output></label>
+                  <label class="page-bg-range"><span>عمودی</span><input id="pageBgY" type="range" min="-1000" max="2000" step="1" value="120"><output id="pageBgYValue">۱۲۰ px</output></label>
+                  <label class="page-bg-range"><span>شفافیت</span><input id="pageBgOpacity" type="range" min="5" max="100" step="1" value="100"><output id="pageBgOpacityValue">۱۰۰٪</output></label>
+                </div>
+                <button class="page-bg-remove-image" id="pageBgRemoveImage" type="button">حذف تصویر پس‌زمینه</button>
+              </div>
+              <p class="page-bg-status" id="pageBgStatus" role="status" aria-live="polite">تصویر و تنظیمات همراه سند ذخیره می‌شوند.</p>
+            </section>
+          </div>
           <span class="toolbar-divider"></span>
           <div class="paragraph-controls" role="group" aria-label="قالب‌بندی پاراگراف">
             <button class="paragraph-button" id="alignRightButton" type="button" aria-label="تراز راست" title="تراز راست" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M8 9h12M4 13h16M8 17h12M4 21h16"/></svg></button>
@@ -155,6 +190,7 @@
 
       <div class="paper-stage">
         <article class="paper" aria-label="صفحه سند">
+          <div class="page-background-layer" id="pageBackgroundLayer" aria-hidden="true"><img id="pageBackgroundImage" alt=""></div>
           <div
             class="writing-area"
             id="writingArea"
@@ -182,5 +218,6 @@
 
   <script src="./js/writer.js?v=20261227-writer-09-doc-management2" defer></script>
   <script src="./js/font-manager.js?v=20261228-font-manager" defer></script>
+  <script src="./js/page-background.js?v=20261228-page-bg" defer></script>
 </body>
 </html>
