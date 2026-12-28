@@ -57,10 +57,14 @@
 .page-background-selection button[data-bg-handle="s"]{left:calc(50% - 5px);bottom:-6px;cursor:ns-resize}
 .page-background-selection button[data-bg-handle="sw"]{left:-6px;bottom:-6px;cursor:nesw-resize}
 .page-background-selection button[data-bg-handle="w"]{left:-6px;top:calc(50% - 5px);cursor:ew-resize}
-.writer-zoom{position:sticky;z-index:8;top:8px;display:flex;width:max-content;max-width:calc(100% - 16px);align-items:center;gap:7px;margin:0 auto 12px;padding:6px 9px;border:1px solid #e6e4dc;border-radius:11px;background:rgba(255,255,255,.96);box-shadow:0 4px 16px rgba(30,30,24,.08);direction:ltr}
+.writer-zoom{display:flex;width:max-content;max-width:100%;align-items:center;gap:7px;margin:0;padding:4px 8px;border:1px solid #e6e4dc;border-radius:9px;background:#fff;box-shadow:0 1px 4px rgba(30,30,24,.05);direction:ltr}
 .writer-zoom button{min-width:28px;height:27px;border:1px solid #e9e7df;border-radius:7px;background:#fff;color:#55554d;font-size:15px;cursor:pointer}
 .writer-zoom button:hover{background:#fff9e8;border-color:#e4c66d}
 .writer-zoom input{width:clamp(75px,13vw,150px);accent-color:#b58b25}
 .writer-zoom output{min-width:42px;color:#68675e;font-size:10px;text-align:center}
 .paper-stage{overflow:auto}
-@media(max-width:680px){.writer-zoom{position:sticky;top:5px;margin-bottom:8px}.writer-zoom input{width:72px}.page-background-selection button{width:12px;height:12px}}
+@media(max-width:680px){.writer-zoom{order:4;flex:1 1 100%;justify-content:center;margin:2px auto 0}.writer-zoom input{width:clamp(72px,24vw,130px)}.page-background-selection button{width:12px;height:12px}}
+
+/* Bottom status bar zoom controls */
+.writer-footer .writer-zoom{flex:0 1 auto}
+@media(max-width:680px){.writer-footer .writer-zoom{order:3;flex:1 1 100%;justify-content:center}}
