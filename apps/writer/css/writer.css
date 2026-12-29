@@ -986,3 +986,57 @@ body {
   background: #fff7f5;
   color: #a44f42;
 }
+
+
+/* Pixel Writer 1.1 — live document statistics */
+.document-statistics {
+  display: inline-flex;
+  min-width: 0;
+  flex: 1 1 430px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px 11px;
+  color: #85847a;
+  direction: rtl;
+  font-size: 9px;
+}
+.document-statistics-item {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.document-statistics-item + .document-statistics-item {
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid #e8e7df;
+}
+.document-statistics-item strong {
+  color: #48483f;
+  font-size: 9px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .document-statistics {
+    order: 2;
+    width: 100%;
+    flex: 1 0 100%;
+    justify-content: center;
+    padding: 3px 0 5px;
+    gap: 7px 10px;
+  }
+}
+@media (max-width: 480px) {
+  .document-statistics {
+    column-gap: 7px;
+    font-size: 8px;
+  }
+  .document-statistics-item + .document-statistics-item {
+    padding-inline-start: 7px;
+  }
+  .document-statistics-item strong {
+    font-size: 8px;
+  }
+}
