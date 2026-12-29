@@ -80,12 +80,18 @@
 
   function getPageEstimate() {
     const editorStyle = window.getComputedStyle(editor);
-    const baseHeight = Number.parseFloat(editorStyle.minHeight);
+    let baseHeight = Number.parseFloat(editorStyle.minHeight);
+    if (!Number.isFinite(baseHeight) || baseHeight <= 0) {
+      const viewportHeight = window.visualViewport?.height || window.innerHeight || 900;
+      const compactLayout = window.matchMedia("(max-width: 900px), (pointer: coarse)").matches;
+      baseHeight = compactLayout
+        ? viewportHeight * 0.58
+        : (window.matchMedia("(min-width: 1200px)").matches ? 950 : 880);
+    }
+
     const zoom = Number.parseFloat(window.getComputedStyle(paper).zoom) || 1;
     const renderedHeight = editor.getBoundingClientRect().height / zoom;
     const contentHeight = Math.max(renderedHeight, editor.scrollHeight);
-
-    if (!Number.isFinite(baseHeight) || baseHeight <= 0) return 1;
     return Math.max(1, Math.ceil(contentHeight / baseHeight - 0.001));
   }
 
