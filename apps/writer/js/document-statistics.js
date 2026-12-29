@@ -89,15 +89,39 @@
     return Math.max(1, Math.ceil(contentHeight / baseHeight - 0.001));
   }
 
-  function updateStatistics() {
-    const visibleText = typeof editor.innerText === "string"
-      ? editor.innerText
-      : editor.textContent || "";
+  function getEditorText() {
+    const chunks = [];
 
+    function appendLineBreak() {
+      if (chunks.length && chunks[chunks.length - 1] !== "\n") chunks.push("\n");
+    }
+
+    function visit(node) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        chunks.push(node.nodeValue || "");
+        return;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      if (node.tagName === "BR") {
+        appendLineBreak();
+        return;
+      }
+
+      const isBlockElement = blockTags.has(node.tagName);
+      if (isBlockElement) appendLineBreak();
+      Array.from(node.childNodes).forEach(visit);
+      if (isBlockElement) appendLineBreak();
+    }
+
+    Array.from(editor.childNodes).forEach(visit);
+    return chunks.join("").replace(/^\n+|\n+$/gu, "");
+  }
+
+  function updateStatistics() {
+    const visibleText = getEditorText();
     const normalizedText = visibleText
       .replace(/\r\n?/gu, "\n")
-      .replace(/\n+$/u, "")
-      .replace(/\n/gu, " ")
+      .replace(/\n+/gu, " ")
       .replace(/\u00a0/gu, " ");
 
     const trimmedText = normalizedText.trim();
