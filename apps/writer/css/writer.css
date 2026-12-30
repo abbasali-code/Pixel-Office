@@ -1040,3 +1040,9 @@ body {
     font-size: 8px;
   }
 }
+
+/* Keep Enter-created editable blocks compact and predictable. */
+.writer-page-content > p,
+.writer-page-content > div {
+  margin-block: 0;
+}
