@@ -13,6 +13,8 @@
   const recentDocumentsPopover = document.getElementById("recentDocumentsPopover");
   const recentDocumentsList = document.getElementById("recentDocumentsList");
   const recentDocumentsEmpty = document.getElementById("recentDocumentsEmpty");
+  const pageBreakButton = document.getElementById("pageBreakButton");
+  if (pageBreakButton) pageBreakButton.disabled = true;
 
   // Wait for the saved local document before accepting new edits.
   editor.setAttribute("contenteditable", "false");
@@ -160,6 +162,7 @@
   }
 
   function saveHistory() {
+    if (window.pixelWriterPagination) window.pixelWriterPagination.paginate();
     const state = captureEditorState();
     pushHistoryState(state);
     lastObservedState = state;
@@ -224,6 +227,7 @@
     const state = history[index];
     historyIndex = index;
     editor.innerHTML = state.html;
+    if (window.pixelWriterPagination) window.pixelWriterPagination.restore();
     restoreSelectionState(state.selection);
     isRestoringHistory = false;
 
@@ -299,6 +303,7 @@
 
   function handleEditorInput(event) {
     if (isRestoringHistory) return;
+    if (window.pixelWriterPagination) window.pixelWriterPagination.paginate();
 
     const after = captureEditorState();
     if (isProgrammaticInput) {
@@ -350,6 +355,17 @@
         (activeElement.closest(".editor-toolbar") || activeElement.closest(".topbar-history")))
     );
     if (!editorContext) return;
+
+    if (event.key === "Enter" && event.shiftKey &&
+        !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const selection = window.getSelection();
+      if (selection && selection.anchorNode && editor.contains(selection.anchorNode)) {
+        event.preventDefault();
+        if (window.pixelWriterPagination) window.pixelWriterPagination.insertPageBreak();
+        return;
+      }
+    }
+
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
 
     const key = event.key.toLowerCase();
@@ -1217,6 +1233,7 @@
 
     documentTitleInput.value = snapshot.title || "بدون عنوان";
     editor.innerHTML = typeof snapshot.html === "string" ? snapshot.html : "";
+    if (window.pixelWriterPagination) window.pixelWriterPagination.restore();
     if (window.pixelWriterBackground) window.pixelWriterBackground.setState(snapshot.background || null);
     const direction = snapshot.direction === "ltr" ? "ltr" : "rtl";
     editor.setAttribute("dir", direction);
@@ -1513,6 +1530,7 @@
       documentTitleInput.disabled = false;
       editor.setAttribute("contenteditable", "true");
       editor.removeAttribute("aria-disabled");
+      if (pageBreakButton) pageBreakButton.disabled = false;
       documentStorageReady = true;
 
       documentObserver = new MutationObserver(() => {
@@ -1531,11 +1549,19 @@
       documentTitleInput.disabled = false;
       editor.setAttribute("contenteditable", "true");
       editor.removeAttribute("aria-disabled");
+      if (pageBreakButton) pageBreakButton.disabled = false;
       newDocumentButton.disabled = true;
       recentDocumentsButton.disabled = true;
       setDocumentSaveStatus("error", "ذخیره‌سازی محلی در دسترس نیست");
       documentLastEdited.textContent = "ذخیره خودکار فعال نشد";
     }
+  }
+
+  if (pageBreakButton) {
+    pageBreakButton.addEventListener("mousedown", event => event.preventDefault());
+    pageBreakButton.addEventListener("click", () => {
+      if (window.pixelWriterPagination) window.pixelWriterPagination.insertPageBreak();
+    });
   }
 
   newDocumentButton.addEventListener("click", createNewDocument);
