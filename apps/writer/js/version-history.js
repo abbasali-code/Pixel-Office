@@ -237,7 +237,9 @@
 
   function visibleVersions() {
     if (activeFilter === "manual") return versions.filter(item => item.kind === "manual");
-    if (activeFilter === "auto") return versions.filter(item => item.kind !== "manual");
+    if (activeFilter === "auto") {
+      return versions.filter(item => item.kind === "auto" || item.kind === "initial");
+    }
     return versions;
   }
 
@@ -556,7 +558,7 @@
   }
 
   async function onDocumentSaved(snapshot) {
-    if (!snapshot || !activeDocumentId || snapshot.id !== activeDocumentId) return;
+    if (isBusy || !snapshot || !activeDocumentId || snapshot.id !== activeDocumentId) return;
     try {
       const current = await readVersions(activeDocumentId);
       if (!current.length) {
@@ -566,8 +568,12 @@
       const latest = current[0];
       if (sameSnapshot(snapshot, latest)) return;
       if (Date.now() - Number(latest.createdAt || 0) < AUTO_VERSION_INTERVAL) return;
+      const previousSelection = selectedVersionId;
       await createVersion(snapshot, "auto", "ذخیره خودکار");
-      if (dialog.open) setStatus("یک نقطه بازیابی خودکار ثبت شد.", "success");
+      if (dialog.open) {
+        await refreshVersions(previousSelection);
+        setStatus("یک نقطه بازیابی خودکار ثبت شد.", "success");
+      }
     } catch (error) {
       console.error("Pixel Writer: automatic version snapshot failed.", error);
       if (dialog.open) setStatus("ثبت نسخه خودکار انجام نشد؛ ذخیره سند همچنان برقرار است.", "error");
