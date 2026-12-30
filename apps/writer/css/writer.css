@@ -625,8 +625,8 @@ body {
   padding-inline: 3px;
 }
 
-/* Keep controls inside the viewport on touch screens and narrow windows. */
-@media (max-width: 900px), (pointer: coarse) {
+/* Use the compact full-screen workspace only on actual narrow touch devices. */
+@media (max-width: 680px) and (hover: none) and (pointer: coarse) {
   body {
     height: auto;
     min-height: 100%;
