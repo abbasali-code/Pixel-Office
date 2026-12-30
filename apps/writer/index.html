@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f3">
-  <meta name="description" content="Pixel Writer 1.2 Beta — Real A4 Pagination — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
+  <meta name="description" content="Pixel Writer 1.3 Beta — تاریخچه نسخه‌های سند و صفحه‌بندی واقعی A4.">
   <link rel="preload" href="../../assets/fonts/estedad/Estedad-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="./css/font-catalog.css?v=20261230-english-fonts-10">
   <link rel="stylesheet" href="./css/font-manager.css?v=20261230-english-fonts-10">
   <link rel="stylesheet" href="./css/page-background.css?v=20261228-page-bg-direct-handles">
   <link rel="stylesheet" href="./css/writer.css?v=20261229-writer-11-document-stats">
+  <link rel="stylesheet" href="./css/version-history.css?v=20261230-writer-13-history">
   <link rel="stylesheet" href="./css/pagination.css?v=20261230-writer-12-reflow">
   <title>Pixel Writer | Pixel Office</title>
 </head>
@@ -29,7 +30,7 @@
     </div>
 
     <div class="version-group" aria-label="نسخه‌های نرم‌افزار">
-      <span class="version-pill writer-version"><i></i> Writer <b>1.2 Beta</b></span>
+      <span class="version-pill writer-version"><i></i> Writer <b>1.3 Beta</b></span>
       <span class="version-pill engine-version"><i></i> Engine <b>1.0</b></span>
     </div>
 
@@ -54,6 +55,10 @@
         >
       </div>
       <div class="document-actions" aria-label="مدیریت سندها">
+        <button class="document-action version-history-open" id="versionHistoryButton" type="button" disabled aria-haspopup="dialog" aria-controls="versionHistoryDialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          تاریخچه نسخه‌ها
+        </button>
         <button class="document-action document-action-primary" id="newDocumentButton" type="button">
           <span aria-hidden="true">+</span> سند جدید
         </button>
@@ -214,7 +219,7 @@
 
     <footer class="writer-footer">
       <span><i class="footer-dot"></i> آماده نوشتن</span>
-      <span>Pixel Writer · نسخه ۱.۲ آزمایشی</span>
+      <span>Pixel Writer · نسخه ۱.۳ آزمایشی</span>
       <div class="document-statistics" id="documentStatistics" role="group" aria-label="آمار زنده سند">
         <span class="document-statistics-item" title="تعداد واژه‌های سند"><span>واژه‌ها</span><strong id="statWords">۰</strong></span>
         <span class="document-statistics-item" title="تعداد کاراکترها با احتساب فاصله‌ها"><span>حروف با فاصله</span><strong id="statCharsWithSpaces">۰</strong></span>
@@ -233,8 +238,103 @@
     </footer>
   </main>
 
+  <dialog class="version-history-dialog" id="versionHistoryDialog" aria-labelledby="versionHistoryTitle">
+    <div class="version-history-shell">
+      <header class="version-history-header">
+        <div class="version-history-heading">
+          <span class="version-history-kicker">PIXEL WRITER · VERSION HISTORY</span>
+          <h2 id="versionHistoryTitle">تاریخچه نسخه‌های سند</h2>
+          <p>نسخه‌های قبلی این سند را ببین، مقایسه کن یا با خیال راحت برگردان.</p>
+        </div>
+        <div class="version-history-header-actions">
+          <span class="version-history-count" id="versionHistoryCount">۰ نسخه</span>
+          <button class="version-history-close" id="closeVersionHistoryButton" type="button" aria-label="بستن تاریخچه">×</button>
+        </div>
+      </header>
+
+      <form class="version-save-form" id="versionSaveForm" hidden>
+        <label for="versionNameInput">نام این نسخه</label>
+        <input id="versionNameInput" type="text" maxlength="70" placeholder="مثلاً قبل از بازنویسی مقدمه" autocomplete="off">
+        <button type="submit" class="version-save-confirm">ثبت نسخه</button>
+        <button type="button" class="version-save-cancel" id="cancelVersionSaveButton">لغو</button>
+      </form>
+
+      <div class="version-history-content">
+        <aside class="version-history-list-panel" aria-label="فهرست نسخه‌های ذخیره‌شده">
+          <div class="version-history-panel-heading">
+            <strong>نسخه‌های ذخیره‌شده</strong>
+            <span>حداکثر ۳۰ نسخه</span>
+          </div>
+          <div class="version-history-filters" role="group" aria-label="فیلتر نسخه‌ها">
+            <button type="button" data-version-filter="all" class="is-active" aria-pressed="true">همه</button>
+            <button type="button" data-version-filter="manual" aria-pressed="false">دستی</button>
+            <button type="button" data-version-filter="auto" aria-pressed="false">خودکار</button>
+          </div>
+          <div class="version-history-list" id="versionHistoryList" aria-live="polite">
+            <div class="version-history-loading">در حال بارگذاری نسخه‌ها…</div>
+          </div>
+        </aside>
+
+        <section class="version-history-detail-panel" aria-label="جزئیات نسخه انتخاب‌شده">
+          <div class="version-detail-empty" id="versionDetailEmpty">
+            <span class="version-empty-icon">↶</span>
+            <strong>یک نسخه را انتخاب کن</strong>
+            <p>پیش‌نمایش، جزئیات و ابزار مقایسه اینجا نمایش داده می‌شود.</p>
+          </div>
+          <div class="version-detail" id="versionDetail" hidden>
+            <div class="version-detail-heading">
+              <div>
+                <span class="version-detail-type" id="versionDetailType">نسخه دستی</span>
+                <h3 id="versionDetailName">نسخه پیشین</h3>
+                <p id="versionDetailDate"></p>
+              </div>
+              <span class="version-detail-badge">ذخیره محلی</span>
+            </div>
+            <div class="version-detail-stats" id="versionDetailStats"></div>
+            <div class="version-detail-actions">
+              <button type="button" id="compareVersionButton" class="version-secondary-action">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m0-4 6 6m6 10h4v-4m0 4-6-6M14 4h6v6M4 14v6h6"/></svg>
+                مقایسه با سند فعلی
+              </button>
+              <button type="button" id="restoreVersionButton" class="version-primary-action">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.3 5.7L4 14.5M4 14.5V10m0 4.5h4.5"/></svg>
+                بازیابی این نسخه
+              </button>
+            </div>
+            <section class="version-preview-section" id="versionPreviewSection">
+              <div class="version-section-heading">
+                <strong>پیش‌نمایش متن</strong>
+                <span>فقط برای مشاهده</span>
+              </div>
+              <pre class="version-text-preview" id="versionTextPreview"></pre>
+            </section>
+            <section class="version-compare-section" id="versionCompareSection" hidden>
+              <div class="version-section-heading">
+                <strong>تفاوت با سند فعلی</strong>
+                <button type="button" id="closeVersionCompareButton">بازگشت به پیش‌نمایش</button>
+              </div>
+              <div class="version-diff-legend">
+                <span class="diff-added-label">اضافه‌شده</span>
+                <span class="diff-removed-label">حذف‌شده</span>
+              </div>
+              <div class="version-diff-output" id="versionDiffOutput"></div>
+            </section>
+          </div>
+        </section>
+      </div>
+
+      <footer class="version-history-footer">
+        <span class="version-history-status" id="versionHistoryStatus" role="status" aria-live="polite">نسخه‌ها فقط در همین مرورگر ذخیره می‌شوند.</span>
+        <button type="button" class="version-create-button" id="createVersionButton">
+          <span>＋</span> ثبت نسخه جدید
+        </button>
+      </footer>
+    </div>
+  </dialog>
+
   <script src="./js/page-pagination.js?v=20261230-writer-12-caret-reflow" defer></script>
-  <script src="./js/writer.js?v=20261230-writer-12-caret-reflow" defer></script>
+  <script src="./js/writer.js?v=20261230-writer-13-history" defer></script>
+  <script src="./js/version-history.js?v=20261230-writer-13-history" defer></script>
   <script src="./js/font-manager.js?v=20261230-english-fonts-10" defer></script>
   <script src="./js/page-background.js?v=20261230-writer-12-page-background" defer></script>
   <script src="./js/document-statistics.js?v=20261230-writer-12-real-pages" defer></script>
