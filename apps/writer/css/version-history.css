@@ -160,3 +160,11 @@
 @media (prefers-reduced-motion: reduce) {
   .version-history-dialog[open] { animation: none; }
 }
+
+@media (max-width: 390px) {
+  .document-actions { flex-wrap: wrap; }
+  .version-history-open { flex: 1 1 100%; }
+  .document-actions > .document-action-primary,
+  .document-actions > .recent-documents-wrap { flex: 1 1 calc(50% - 4px); }
+  .document-actions > .recent-documents-wrap > .document-action { width: 100%; }
+}
