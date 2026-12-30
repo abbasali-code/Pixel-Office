@@ -106,7 +106,8 @@ writer/
 **نوع انتشار:** انتشار پایدار
 
 #### ✨ مدیریت فونت
-- فونت پیش‌فرض Estedad و فهرست ۱۰ فونت فارسی رایگان: Estedad، Lalezar، Vazirmatn، Shabnam، Samim، Sahel، Gandom، Tanha، Parastoo و Iran Nastaliq
+- فونت پیش‌فرض Estedad، ۱۰ فونت فارسی و ۱۰ فونت انگلیسی: Inter، Roboto، Open Sans، Lato، Montserrat، Poppins، Merriweather، Playfair Display، Source Sans 3 و Roboto Mono
+- فونت‌های انگلیسی از Google Fonts بارگذاری می‌شوند؛ برای دریافت و نمایش آن‌ها اتصال اینترنت لازم است.
 - انتخابگر اختصاصی فونت با جست‌وجو و پیش‌نمایش فارسی
 - واردکردن فونت‌های WOFF2، TTF و OTF؛ حداکثر ۱۰۰ فونت و ۱۵ مگابایت برای هر فایل
 - ذخیره فونت‌های واردشده در IndexedDB و امکان حذف آن‌ها
