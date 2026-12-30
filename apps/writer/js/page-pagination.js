@@ -283,7 +283,8 @@
 
     const range = document.createRange();
     range.selectNode(candidate);
-    if (range.getBoundingClientRect().height <= content.clientHeight + 2) return null;
+    const availableHeight = content.getBoundingClientRect().height;
+    if (range.getBoundingClientRect().height <= availableHeight + 2) return null;
 
     return { node: candidate, index };
   }
@@ -297,7 +298,8 @@
 
   function findOverflowPoint(content) {
     const contentRect = content.getBoundingClientRect();
-    const bottom = contentRect.top + content.clientHeight + 1;
+    // Range rectangles and getBoundingClientRect use the same zoomed CSS pixels.
+    const bottom = contentRect.bottom + 1;
     const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
     let node;
 
