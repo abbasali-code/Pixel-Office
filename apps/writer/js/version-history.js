@@ -168,6 +168,7 @@
     const record = createRecord(snapshot, kind, label, fixedId);
     await writeVersion(record);
     await trimHistory(record.documentId);
+    if (kind !== "auto" && kind !== "initial") activeFilter = "all";
     await refreshVersions(record.id);
     return record;
   }
@@ -618,7 +619,12 @@
     filterButtons.forEach(button => {
       button.addEventListener("click", () => {
         activeFilter = button.dataset.versionFilter || "all";
+        const visible = visibleVersions();
+        if (!visible.some(item => item.id === selectedVersionId)) {
+          selectedVersionId = visible[0] ? visible[0].id : null;
+        }
         renderVersionList();
+        renderSelectedVersion();
       });
     });
 
