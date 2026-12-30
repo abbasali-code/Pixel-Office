@@ -811,7 +811,73 @@
   outdentButton.addEventListener("click", () => runIndentCommand("outdent"));
   indentButton.addEventListener("click", () => runIndentCommand("indent"));
 
+  function insertPlainTextLineBreak() {
+    const selection = window.getSelection();
+    if (!selection || !selection.rangeCount) return false;
+
+    const range = selection.getRangeAt(0);
+    if (!editor.contains(range.startContainer) || !editor.contains(range.endContainer)) return false;
+
+    const anchor = range.startContainer.nodeType === Node.ELEMENT_NODE
+      ? range.startContainer
+      : range.startContainer.parentElement;
+    const block = anchor && anchor.closest(".writer-page-content");
+    if (!block) return false;
+
+    // Keep native Enter behavior in semantic structures that need it.
+    if (anchor.closest("li, table, td, th, blockquote, pre, h1, h2, h3, h4, h5, h6")) {
+      return false;
+    }
+
+    const beforeInput = new InputEvent("beforeinput", {
+      bubbles: true,
+      cancelable: true,
+      inputType: "insertParagraph",
+      data: null
+    });
+    if (!editor.dispatchEvent(beforeInput)) return false;
+
+    try {
+      range.deleteContents();
+      const newline = document.createTextNode("\n");
+      range.insertNode(newline);
+      range.setStartAfter(newline);
+      range.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(range);
+
+      editor.dispatchEvent(new InputEvent("input", {
+        bubbles: true,
+        inputType: "insertParagraph",
+        data: null
+      }));
+      return true;
+    } catch (error) {
+      console.error("Pixel Writer: could not insert a normal line break.", error);
+      return false;
+    }
+  }
+
   editor.addEventListener("keydown", event => {
+    if (event.key === "Enter" &&
+        !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey &&
+        !event.isComposing && event.keyCode !== 229) {
+      const selection = window.getSelection();
+      if (selection && selection.anchorNode &&
+          editor.contains(selection.anchorNode) &&
+          !currentListItem()) {
+        const node = selection.anchorNode.nodeType === Node.ELEMENT_NODE
+          ? selection.anchorNode
+          : selection.anchorNode.parentElement;
+        if (node && node.closest(".writer-page-content") &&
+            !node.closest("table, td, th, blockquote, pre, h1, h2, h3, h4, h5, h6")) {
+          event.preventDefault();
+          insertPlainTextLineBreak();
+          return;
+        }
+      }
+    }
+
     if (event.key !== "Tab" || !currentListItem()) return;
     event.preventDefault();
     rememberSelection();
