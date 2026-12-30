@@ -29,7 +29,17 @@
     { name: "Gandom", family: "Gandom" },
     { name: "Tanha", family: "Tanha" },
     { name: "Parastoo", family: "Parastoo" },
-    { name: "Iran Nastaliq", family: "IranNastaliq" }
+    { name: "Iran Nastaliq", family: "IranNastaliq" },
+    { name: "Inter", family: "Inter", language: "en", sample: "The quick brown fox · 0123456789" },
+    { name: "Roboto", family: "Roboto", language: "en", sample: "The quick brown fox · 0123456789" },
+    { name: "Open Sans", family: "Open Sans", language: "en", sample: "The quick brown fox · 0123456789" },
+    { name: "Lato", family: "Lato", language: "en", sample: "The quick brown fox · 0123456789" },
+    { name: "Montserrat", family: "Montserrat", language: "en", sample: "The quick brown fox · 0123456789" },
+    { name: "Poppins", family: "Poppins", language: "en", sample: "The quick brown fox · 0123456789" },
+    { name: "Merriweather", family: "Merriweather", language: "en", sample: "The quick brown fox · 0123456789" },
+    { name: "Playfair Display", family: "Playfair Display", language: "en", sample: "The quick brown fox · 0123456789" },
+    { name: "Source Sans 3", family: "Source Sans 3", language: "en", sample: "The quick brown fox · 0123456789" },
+    { name: "Roboto Mono", family: "Roboto Mono", language: "en", sample: "The quick brown fox · 0123456789" }
   ];
   let database = null;
   let savedRange = null;
@@ -118,15 +128,17 @@
     choose.style.border = "0";
     choose.style.background = "transparent";
     choose.style.color = "inherit";
-    choose.style.textAlign = "right";
+    choose.style.textAlign = font.language === "en" ? "left" : "right";
     choose.style.cursor = "pointer";
+    choose.dir = font.language === "en" ? "ltr" : "rtl";
     choose.style.fontFamily = '"' + font.family + '", sans-serif';
     const name = document.createElement("span");
     name.className = "font-option-name";
     name.textContent = font.name;
     const sample = document.createElement("span");
     sample.className = "font-option-sample";
-    sample.textContent = "نمونه فارسی؛ Pixel Office ۱۲۳";
+    sample.dir = font.language === "en" ? "ltr" : "rtl";
+    sample.textContent = font.sample || "نمونه فارسی؛ Pixel Office ۱۲۳";
     choose.append(name, sample);
     choose.addEventListener("click", () => applyFont(font));
     row.append(choose);
@@ -142,13 +154,32 @@
     }
     return row;
   }
+  function makeBuiltInGroupHeading(title, count) {
+    const heading = document.createElement("div");
+    heading.className = "font-group-heading";
+    const label = document.createElement("strong");
+    label.textContent = title;
+    const total = document.createElement("span");
+    total.textContent = count.toLocaleString("fa-IR") + " فونت";
+    heading.append(label, total);
+    return heading;
+  }
   function renderFontLists() {
     const query = searchInput.value.trim().toLocaleLowerCase();
     builtInList.replaceChildren();
     importedList.replaceChildren();
     const visibleBuiltIns = builtInFonts.filter(font => font.name.toLocaleLowerCase().includes(query));
+    const visiblePersian = visibleBuiltIns.filter(font => font.language !== "en");
+    const visibleEnglish = visibleBuiltIns.filter(font => font.language === "en");
     const visibleImported = importedFonts.filter(font => font.name.toLocaleLowerCase().includes(query));
-    visibleBuiltIns.forEach(font => builtInList.append(makeFontOption(font)));
+    if (visiblePersian.length) {
+      builtInList.append(makeBuiltInGroupHeading("فونت‌های فارسی", visiblePersian.length));
+      visiblePersian.forEach(font => builtInList.append(makeFontOption(font)));
+    }
+    if (visibleEnglish.length) {
+      builtInList.append(makeBuiltInGroupHeading("فونت‌های انگلیسی", visibleEnglish.length));
+      visibleEnglish.forEach(font => builtInList.append(makeFontOption(font)));
+    }
     visibleImported.forEach(font => importedList.append(makeFontOption(font, true)));
     if (!visibleBuiltIns.length) builtInList.innerHTML = '<p class="font-empty">فونتی پیدا نشد.</p>';
     if (!visibleImported.length) importedList.innerHTML = '<p class="font-empty">فونت واردشده‌ای وجود ندارد.</p>';
