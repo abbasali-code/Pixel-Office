@@ -392,9 +392,20 @@
     let selectionBookmark = null;
 
     try {
-      if (preserveSelection) selectionBookmark = captureSelectionMarkers();
       if (!pages().length) restore();
       let list = pages();
+
+      // Do not touch the live caret for routine edits. Selection markers are
+      // only needed when content will actually move to another page.
+      const hasOverflow = list.some(page => {
+        const content = pageContent(page);
+        return Boolean(content &&
+          content.clientHeight >= 200 &&
+          content.scrollHeight > content.clientHeight + 2);
+      });
+      if (preserveSelection && hasOverflow) {
+        selectionBookmark = captureSelectionMarkers();
+      }
 
       for (let index = 0; index < list.length && index < PAGE_LIMIT; index++) {
         const page = list[index];
