@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f3">
-  <meta name="description" content="Pixel Writer 1.1 Stable — Live Document Statistics — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
+  <meta name="description" content="Pixel Writer 1.2 Stable — Real A4 Pagination — واژه‌پرداز فارسی و انگلیسی پیکسل آفیس.">
   <link rel="preload" href="../../assets/fonts/estedad/Estedad-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="./css/font-catalog.css?v=20261228-font-catalog">
   <link rel="stylesheet" href="./css/font-manager.css?v=20261228-font-manager">
   <link rel="stylesheet" href="./css/page-background.css?v=20261228-page-bg-direct-handles">
   <link rel="stylesheet" href="./css/writer.css?v=20261229-writer-11-document-stats">
+  <link rel="stylesheet" href="./css/pagination.css?v=20261230-writer-12-pagination">
   <title>Pixel Writer | Pixel Office</title>
 </head>
 <body>
@@ -28,7 +29,7 @@
     </div>
 
     <div class="version-group" aria-label="نسخه‌های نرم‌افزار">
-      <span class="version-pill writer-version"><i></i> Writer <b>1.1 Stable</b></span>
+      <span class="version-pill writer-version"><i></i> Writer <b>1.2 Stable</b></span>
       <span class="version-pill engine-version"><i></i> Engine <b>1.0</b></span>
     </div>
 
@@ -180,6 +181,10 @@
               <span>چپ‌چین</span>
             </button>
           </div>
+          <button class="page-break-button" id="pageBreakButton" type="button" title="ایجاد صفحه جدید (Shift + Enter)" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 14h6m-3-3v6"/></svg>
+            <span>صفحه جدید</span>
+          </button>
         </div>
       </div>
 
@@ -203,20 +208,19 @@
             dir="rtl"
             data-placeholder="نوشتن را از اینجا شروع کن..."
           ></div>
-          <span class="paper-page-number" aria-hidden="true">۱</span>
         </article>
       </div>
     </section>
 
     <footer class="writer-footer">
       <span><i class="footer-dot"></i> آماده نوشتن</span>
-      <span>Pixel Writer · نسخه ۱.۱ پایدار</span>
+      <span>Pixel Writer · نسخه ۱.۲ پایدار</span>
       <div class="document-statistics" id="documentStatistics" role="group" aria-label="آمار زنده سند">
         <span class="document-statistics-item" title="تعداد واژه‌های سند"><span>واژه‌ها</span><strong id="statWords">۰</strong></span>
         <span class="document-statistics-item" title="تعداد کاراکترها با احتساب فاصله‌ها"><span>حروف با فاصله</span><strong id="statCharsWithSpaces">۰</strong></span>
         <span class="document-statistics-item" title="تعداد کاراکترها بدون فاصله‌ها"><span>حروف بدون فاصله</span><strong id="statCharsWithoutSpaces">۰</strong></span>
         <span class="document-statistics-item" title="تعداد پاراگراف‌های سند"><span>پاراگراف</span><strong id="statParagraphs">۰</strong></span>
-        <span class="document-statistics-item" title="برآورد بر اساس ارتفاع فعلی محیط نوشتن؛ صفحه‌بندی واقعی هنوز فعال نیست"><span>صفحه تقریبی</span><strong id="statPages">۱</strong></span>
+        <span class="document-statistics-item" title="تعداد واقعی صفحات سند"><span>صفحه</span><strong id="statPages">۱</strong></span>
       </div>
       <div class="writer-zoom" role="group" aria-label="بزرگ‌نمایی صفحه">
         <button type="button" id="zoomOutButton" aria-label="کوچک‌نمایی" title="کوچک‌نمایی">−</button>
@@ -229,6 +233,7 @@
     </footer>
   </main>
 
+  <script src="./js/page-pagination.js?v=20261230-writer-12-pagination" defer></script>
   <script src="./js/writer.js?v=20261228-writer-10-page-background" defer></script>
   <script src="./js/font-manager.js?v=20261228-font-manager" defer></script>
   <script src="./js/page-background.js?v=20261228-page-bg-direct-handles" defer></script>
