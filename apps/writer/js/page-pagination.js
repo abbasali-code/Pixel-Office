@@ -186,20 +186,30 @@
         return;
       }
 
-      // Remove later markers first so earlier child offsets remain valid.
-      uniqueMarkers.sort((left, right) => {
-        const relation = left.compareDocumentPosition(right);
-        if (relation & Node.DOCUMENT_POSITION_FOLLOWING) return 1;
-        if (relation & Node.DOCUMENT_POSITION_PRECEDING) return -1;
-        return 0;
-      });
-
-      const boundaries = new Map();
+      // Save neighboring real nodes before removing any marker. This avoids
+      // offset drift when both ends of a selection share the same parent.
+      const markerSet = new Set(uniqueMarkers);
+      const positions = new Map();
       uniqueMarkers.forEach(marker => {
         const parent = marker.parentNode;
-        const offset = Array.prototype.indexOf.call(parent.childNodes, marker);
-        boundaries.set(marker, { node: parent, offset });
-        marker.remove();
+        let previous = marker.previousSibling;
+        let next = marker.nextSibling;
+        while (previous && markerSet.has(previous)) previous = previous.previousSibling;
+        while (next && markerSet.has(next)) next = next.nextSibling;
+        positions.set(marker, { parent, previous, next });
+      });
+
+      uniqueMarkers.forEach(marker => marker.remove());
+
+      const boundaries = new Map();
+      positions.forEach((position, marker) => {
+        let offset = 0;
+        if (position.next && position.next.parentNode === position.parent) {
+          offset = Array.prototype.indexOf.call(position.parent.childNodes, position.next);
+        } else if (position.previous && position.previous.parentNode === position.parent) {
+          offset = Array.prototype.indexOf.call(position.parent.childNodes, position.previous) + 1;
+        }
+        boundaries.set(marker, { node: position.parent, offset });
       });
 
       const anchor = boundaries.get(bookmark.anchor);
