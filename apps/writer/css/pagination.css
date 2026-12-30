@@ -26,8 +26,7 @@
   height: 1123px;
   min-height: 1123px;
   flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
+  display: block;
   margin: 0 auto;
   padding: 78px 78px 80px;
   overflow: hidden;
@@ -36,10 +35,10 @@
 }
 .writer-page-content {
   width: 100%;
-  height: auto;
-  min-height: 0;
-  flex: 1 1 auto;
-  overflow: visible;
+  height: 965px;
+  min-height: 965px;
+  flex: 0 0 965px;
+  overflow: hidden;
   outline: 0;
   color: #292a25;
   font-family: inherit;
@@ -100,7 +99,7 @@
 @media (max-width: 680px) and (hover: none) and (pointer: coarse) {
   .paper { width: 100%; max-width: 794px; }
   .writer-page { padding: 43px 25px 65px; }
-  .writer-page-content { height: auto; }
+  .writer-page-content { height: 1015px; min-height: 1015px; flex-basis: 1015px; }
   .page-break-button { flex: 1 1 125px; }
 }
 @media (max-width: 480px) and (hover: none) and (pointer: coarse) {
