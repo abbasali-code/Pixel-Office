@@ -138,7 +138,7 @@
   .version-save-form { flex-wrap: wrap; padding: 10px 12px; }
   .version-save-form label { width: 100%; }
   .version-save-form input { flex-basis: 100%; }
-  .version-history-content { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(150px, 34%) minmax(230px, 1fr); }
+  .version-history-content { min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(105px, 32%) minmax(145px, 1fr); }
   .version-history-list-panel { border-left: 0; border-bottom: 1px solid #efeee9; }
   .version-history-panel-heading { padding: 10px 12px 7px; }
   .version-history-filters { margin: 0 12px 7px; }
