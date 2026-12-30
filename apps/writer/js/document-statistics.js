@@ -2,7 +2,6 @@
   "use strict";
 
   const editor = document.getElementById("writingArea");
-  const paper = document.querySelector(".paper");
   const output = {
     words: document.getElementById("statWords"),
     charsWithSpaces: document.getElementById("statCharsWithSpaces"),
@@ -11,7 +10,7 @@
     pages: document.getElementById("statPages")
   };
 
-  if (!editor || !paper || Object.values(output).some(element => !element)) return;
+  if (!editor || Object.values(output).some(element => !element)) return;
 
   const numberFormat = new Intl.NumberFormat("fa-IR");
   const blockTags = new Set([
@@ -54,45 +53,34 @@
       nestedBlocks.forEach(countBlock);
     }
 
-    Array.from(editor.childNodes).forEach(child => {
-      if (isBlock(child)) {
-        if (hasRootInlineContent) {
-          count += 1;
-          hasRootInlineContent = false;
+    const pageContents = Array.from(editor.querySelectorAll(":scope > .writer-page > .writer-page-content"));
+    const roots = pageContents.length ? pageContents : [editor];
+    roots.forEach(root => {
+      let hasInlineContent = false;
+      Array.from(root.childNodes).forEach(child => {
+        if (isBlock(child)) {
+          if (hasInlineContent) {
+            count += 1;
+            hasInlineContent = false;
+          }
+          countBlock(child);
+          return;
         }
-        countBlock(child);
-        return;
-      }
-
-      if (child.nodeType === Node.TEXT_NODE) {
-        if ((child.nodeValue || "").trim()) hasRootInlineContent = true;
-        return;
-      }
-
-      if (child.nodeType === Node.ELEMENT_NODE && hasVisibleText(child)) {
-        hasRootInlineContent = true;
-      }
+        if (child.nodeType === Node.TEXT_NODE) {
+          if ((child.nodeValue || "").trim()) hasInlineContent = true;
+          return;
+        }
+        if (child.nodeType === Node.ELEMENT_NODE && hasVisibleText(child)) {
+          hasInlineContent = true;
+        }
+      });
+      if (hasInlineContent) count += 1;
     });
-
-    if (hasRootInlineContent) count += 1;
     return count;
   }
 
-  function getPageEstimate() {
-    const editorStyle = window.getComputedStyle(editor);
-    let baseHeight = Number.parseFloat(editorStyle.minHeight);
-    if (!Number.isFinite(baseHeight) || baseHeight <= 0) {
-      const viewportHeight = window.visualViewport?.height || window.innerHeight || 900;
-      const compactLayout = window.matchMedia("(max-width: 900px), (pointer: coarse)").matches;
-      baseHeight = compactLayout
-        ? viewportHeight * 0.58
-        : (window.matchMedia("(min-width: 1200px)").matches ? 950 : 880);
-    }
-
-    const zoom = Number.parseFloat(window.getComputedStyle(paper).zoom) || 1;
-    const renderedHeight = editor.getBoundingClientRect().height / zoom;
-    const contentHeight = Math.max(renderedHeight, editor.scrollHeight);
-    return Math.max(1, Math.ceil(contentHeight / baseHeight - 0.001));
+  function getPageCount() {
+    return Math.max(1, editor.querySelectorAll(":scope > .writer-page").length);
   }
 
   function getEditorText() {
@@ -139,7 +127,7 @@
     output.charsWithSpaces.textContent = numberFormat.format(charsWithSpaces);
     output.charsWithoutSpaces.textContent = numberFormat.format(charsWithoutSpaces);
     output.paragraphs.textContent = numberFormat.format(countParagraphs());
-    output.pages.textContent = numberFormat.format(getPageEstimate());
+    output.pages.textContent = numberFormat.format(getPageCount());
   }
 
   let updateFrame = 0;
@@ -168,6 +156,7 @@
   }
 
   window.addEventListener("resize", scheduleUpdate, { passive: true });
+  window.addEventListener("pixelwriterpageschange", scheduleUpdate);
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(scheduleUpdate).catch(() => {});
   }
