@@ -50,6 +50,7 @@
   let isRestoringHistory = false;
   let isProgrammaticInput = false;
   let isDeleting = false;
+  let paginationFrame = 0;
 
   function nodePath(node) {
     if (node === editor) return [];
@@ -302,9 +303,31 @@
     inputStartState = captureEditorState();
   }
 
+  function scheduleParagraphPagination() {
+    if (paginationFrame) return;
+    paginationFrame = window.requestAnimationFrame(() => {
+      paginationFrame = 0;
+      if (window.pixelWriterPagination) window.pixelWriterPagination.paginate();
+      rememberSelection();
+      updateHistoryButtons();
+    });
+  }
+
   function handleEditorInput(event) {
     if (isRestoringHistory) return;
-    if (window.pixelWriterPagination) window.pixelWriterPagination.paginate();
+    const type = event.inputType || "";
+
+    if (window.pixelWriterPagination) {
+      if (type === "insertParagraph" || type === "insertLineBreak") {
+        scheduleParagraphPagination();
+      } else {
+        if (paginationFrame) {
+          window.cancelAnimationFrame(paginationFrame);
+          paginationFrame = 0;
+        }
+        window.pixelWriterPagination.paginate();
+      }
+    }
 
     const after = captureEditorState();
     if (isProgrammaticInput) {
@@ -315,7 +338,6 @@
     }
 
     const before = inputStartState || lastObservedState || after;
-    const type = event.inputType || "";
     const inserted = getInsertedText(before.text, after.text);
 
     if (type === "insertFromPaste" || type === "insertFromDrop") {
