@@ -115,6 +115,176 @@
     return merged;
   }
 
+
+  function compareBoundaryPoints(left, right) {
+    const leftRange = document.createRange();
+    const rightRange = document.createRange();
+    leftRange.setStart(left.node, left.offset);
+    leftRange.collapse(true);
+    rightRange.setStart(right.node, right.offset);
+    rightRange.collapse(true);
+    return leftRange.compareBoundaryPoints(Range.START_TO_START, rightRange);
+  }
+
+  // Temporary comments preserve the exact caret/selection while text nodes
+  // are split and moved between page containers.
+  function captureSelectionMarkers() {
+    const selection = window.getSelection();
+    if (!selection || !selection.rangeCount) return null;
+
+    const anchorNode = selection.anchorNode;
+    const focusNode = selection.focusNode;
+    if (!anchorNode || !focusNode ||
+        (anchorNode !== editor && !editor.contains(anchorNode)) ||
+        (focusNode !== editor && !editor.contains(focusNode))) return null;
+
+    const collapsed = selection.isCollapsed;
+    const endpoints = [{
+      key: "anchor",
+      node: anchorNode,
+      offset: selection.anchorOffset
+    }];
+
+    if (!collapsed) {
+      endpoints.push({
+        key: "focus",
+        node: focusNode,
+        offset: selection.focusOffset
+      });
+    }
+
+    endpoints.sort((left, right) => compareBoundaryPoints(right, left));
+
+    const bookmark = {};
+    try {
+      endpoints.forEach(endpoint => {
+        const range = document.createRange();
+        range.setStart(endpoint.node, endpoint.offset);
+        range.collapse(true);
+        const marker = document.createComment("pixel-writer-selection");
+        range.insertNode(marker);
+        bookmark[endpoint.key] = marker;
+      });
+
+      if (collapsed) bookmark.focus = bookmark.anchor;
+      return bookmark;
+    } catch {
+      Object.values(bookmark).forEach(marker => marker.remove());
+      return null;
+    }
+  }
+
+  function restoreSelectionMarkers(bookmark) {
+    if (!bookmark) return;
+
+    try {
+      const uniqueMarkers = Array.from(new Set([bookmark.anchor, bookmark.focus]));
+      if (uniqueMarkers.some(marker =>
+        !marker || !marker.parentNode || !editor.contains(marker)
+      )) {
+        uniqueMarkers.forEach(marker => marker?.remove());
+        return;
+      }
+
+      // Remove later markers first so earlier child offsets remain valid.
+      uniqueMarkers.sort((left, right) => {
+        const relation = left.compareDocumentPosition(right);
+        if (relation & Node.DOCUMENT_POSITION_FOLLOWING) return 1;
+        if (relation & Node.DOCUMENT_POSITION_PRECEDING) return -1;
+        return 0;
+      });
+
+      const boundaries = new Map();
+      uniqueMarkers.forEach(marker => {
+        const parent = marker.parentNode;
+        const offset = Array.prototype.indexOf.call(parent.childNodes, marker);
+        boundaries.set(marker, { node: parent, offset });
+        marker.remove();
+      });
+
+      const anchor = boundaries.get(bookmark.anchor);
+      const focus = boundaries.get(bookmark.focus);
+      if (!anchor || !focus) return;
+
+      const selection = window.getSelection();
+      if (!selection) return;
+      selection.removeAllRanges();
+
+      if (typeof selection.setBaseAndExtent === "function") {
+        selection.setBaseAndExtent(
+          anchor.node, anchor.offset,
+          focus.node, focus.offset
+        );
+        return;
+      }
+
+      const comparison = compareBoundaryPoints(anchor, focus);
+      const range = document.createRange();
+      if (comparison <= 0) {
+        range.setStart(anchor.node, anchor.offset);
+        range.setEnd(focus.node, focus.offset);
+      } else {
+        range.setStart(focus.node, focus.offset);
+        range.setEnd(anchor.node, anchor.offset);
+      }
+      selection.addRange(range);
+    } catch {
+      // A stale browser selection must never interrupt pagination.
+      Object.values(bookmark).forEach(marker => marker?.remove());
+    }
+  }
+
+  function hasSelectionMarker(content) {
+    const walker = document.createTreeWalker(content, NodeFilter.SHOW_COMMENT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue === "pixel-writer-selection") return true;
+    }
+    return false;
+  }
+
+  function hasVisibleContent(node) {
+    if (!node || node.nodeType === Node.COMMENT_NODE) return false;
+    if (node.nodeType === Node.TEXT_NODE) {
+      return Boolean((node.nodeValue || "").trim());
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return false;
+    const range = document.createRange();
+    range.selectNode(node);
+    return range.getBoundingClientRect().height > 0;
+  }
+
+  function findOversizedAtomicOverflow(content, point) {
+    if (!point || point.node !== content) return null;
+
+    const children = content.childNodes;
+    let index = point.offset;
+    while (index < children.length && children[index].nodeType === Node.COMMENT_NODE) {
+      index++;
+    }
+
+    const candidate = children[index];
+    if (!candidate || candidate.nodeType !== Node.ELEMENT_NODE) return null;
+
+    const atomicSelector = "img,video,iframe,svg,canvas,table";
+    if (!candidate.matches(atomicSelector) && !candidate.querySelector(atomicSelector)) {
+      return null;
+    }
+
+    const range = document.createRange();
+    range.selectNode(candidate);
+    if (range.getBoundingClientRect().height <= content.clientHeight + 2) return null;
+
+    return { node: candidate, index };
+  }
+
+  function hasVisibleContentAfter(content, startIndex) {
+    for (let index = startIndex; index < content.childNodes.length; index++) {
+      if (hasVisibleContent(content.childNodes[index])) return true;
+    }
+    return false;
+  }
+
   function findOverflowPoint(content) {
     const contentRect = content.getBoundingClientRect();
     const bottom = contentRect.top + content.clientHeight + 1;
@@ -163,6 +333,7 @@
     const content = pageContent(page);
     if (!content) return true;
     if (content.querySelector("img,table,hr,video,iframe,svg,canvas")) return false;
+    if (hasSelectionMarker(content)) return false;
     return !(content.textContent || "").replace(/\u00a0/gu, " ").trim();
   }
 
@@ -203,11 +374,13 @@
     }
   }
 
-  function paginate() {
+  function paginate(preserveSelection = true) {
     if (busy || restoring) return pages().length;
     busy = true;
+    let selectionBookmark = null;
 
     try {
+      if (preserveSelection) selectionBookmark = captureSelectionMarkers();
       if (!pages().length) restore();
       let list = pages();
 
@@ -218,8 +391,33 @@
 
         let guard = 0;
         while (content.scrollHeight > content.clientHeight + 2 && guard++ < 80) {
-          const point = findOverflowPoint(content);
-          if (!point || !moveOverflowToNextPage(page, point)) break;
+          let point = findOverflowPoint(content);
+          if (!point) break;
+
+          const oversized = findOversizedAtomicOverflow(content, point);
+          if (oversized) {
+            const hasContentBefore = Array.from(content.childNodes)
+              .slice(0, oversized.index)
+              .some(hasVisibleContent);
+
+            if (!hasContentBefore) {
+              const afterIndex = oversized.index + 1;
+              if (!hasVisibleContentAfter(content, afterIndex)) break;
+              point = { node: content, offset: afterIndex };
+            } else {
+              point = { node: content, offset: oversized.index };
+            }
+          }
+
+          const previousTextLength = (content.textContent || "").length;
+          const previousChildCount = content.childNodes.length;
+          if (!moveOverflowToNextPage(page, point)) break;
+
+          if (content.scrollHeight > content.clientHeight + 2 &&
+              (content.textContent || "").length === previousTextLength &&
+              content.childNodes.length === previousChildCount) {
+            break;
+          }
           list = pages();
         }
       }
@@ -229,6 +427,7 @@
       notifyPages();
       return pages().length;
     } finally {
+      restoreSelectionMarkers(selectionBookmark);
       busy = false;
     }
   }
@@ -266,11 +465,17 @@
   // is restored. Normal typing uses paginate() and does not undo manual breaks.
   function reflow() {
     if (busy || restoring) return pages().length;
-    restore();
-    mergeAutomaticPages();
-    const count = paginate();
-    lastLayoutSignature = readLayoutSignature();
-    return count;
+    const selectionBookmark = captureSelectionMarkers();
+
+    try {
+      restore();
+      mergeAutomaticPages();
+      const count = paginate(false);
+      lastLayoutSignature = readLayoutSignature();
+      return count;
+    } finally {
+      restoreSelectionMarkers(selectionBookmark);
+    }
   }
 
   function scheduleResponsiveReflow() {
