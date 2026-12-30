@@ -6,7 +6,7 @@
 
 یک محیط نوشتن ساده، سبک و راست‌چین؛ در حال توسعه به‌عنوان بخشی از Pixel Office.
 
-[![Version](https://img.shields.io/badge/Writer-1.2%20Beta-3B9B68?style=flat-square)](./)
+[![Version](https://img.shields.io/badge/Writer-1.3%20Beta-3B9B68?style=flat-square)](./)
 [![Engine](https://img.shields.io/badge/Engine-1.0-64748B?style=flat-square)](./)
 [![Status](https://img.shields.io/badge/Status-Beta-DCA43B?style=flat-square)](./)
 
@@ -107,6 +107,8 @@ writer/
 
 #### ✨ مدیریت فونت
 - فونت پیش‌فرض Estedad، ۱۰ فونت فارسی و ۱۰ فونت انگلیسی: Inter، Roboto، Open Sans، Lato، Montserrat، Poppins، Merriweather، Playfair Display، Source Sans 3 و Roboto Mono
+- تاریخچه نسخه‌های سند با ذخیره نقطه بازیابی دستی و خودکار، پیش‌نمایش، مقایسه تغییرات و بازیابی امن
+- ذخیره نسخه‌ها در پایگاه داده محلی موجود؛ حداکثر ۳۰ نسخه برای هر سند
 - فونت‌های انگلیسی از Google Fonts بارگذاری می‌شوند؛ برای دریافت و نمایش آن‌ها اتصال اینترنت لازم است.
 - انتخابگر اختصاصی فونت با جست‌وجو و پیش‌نمایش فارسی
 - واردکردن فونت‌های WOFF2، TTF و OTF؛ حداکثر ۱۰۰ فونت و ۱۵ مگابایت برای هر فایل
