@@ -38,7 +38,17 @@
     dots: { name: "نقطه‌ای", background: "radial-gradient(#c9cdd2 1px, transparent 1px), #fff", size: "18px 18px" },
     lined: { name: "خط‌دار", background: "repeating-linear-gradient(to bottom, #fff 0, #fff 31px, #dce5ef 32px)" }
   };
-  let state = { type: "template", template: "plain", color: "#ffffff", image: null, width: 500, height: 500, x: 147, y: 120, opacity: 100 };
+  function createImageRevision(image) {
+    if (image && image.name && Number.isFinite(Number(image.lastModified))) {
+      return "file-" + [image.name, image.lastModified, image.size, image.type].join("|");
+    }
+    if (image) return "blob-" + [image.size, image.type].join("|");
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    return "image-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+  }
+  let state = { type: "template", template: "plain", color: "#ffffff", image: null, imageRevision: null, width: 500, height: 500, x: 147, y: 120, opacity: 100 };
   let objectUrl = null;
 
   function updateStatus(message, error = false) {
@@ -134,6 +144,7 @@
       const height = testImage.naturalHeight;
       URL.revokeObjectURL(testUrl);
       state.image = file;
+      state.imageRevision = createImageRevision();
       state.width = width;
       state.height = height;
       state.x = Math.round((paper.clientWidth - width) / 2);
@@ -274,6 +285,7 @@
   });
   removeImage.addEventListener("click", () => {
     state.image = null;
+    state.imageRevision = null;
     render();
     updateStatus("تصویر پس‌زمینه حذف شد.");
     announceChange();
@@ -289,6 +301,9 @@
         template: next && presets[next.template] ? next.template : "plain",
         color: next && /^#[0-9a-f]{6}$/i.test(next.color || "") ? next.color : "#ffffff",
         image: next && next.image instanceof Blob ? next.image : null,
+        imageRevision: next && next.image instanceof Blob
+          ? (typeof next.imageRevision === "string" && next.imageRevision ? next.imageRevision : createImageRevision(next.image))
+          : null,
         width: next && Number.isFinite(Number(next.width)) ? Number(next.width) : 500,
         height: next && Number.isFinite(Number(next.height)) ? Number(next.height) : 500,
         x: next && Number.isFinite(Number(next.x)) ? Number(next.x) : 0,
