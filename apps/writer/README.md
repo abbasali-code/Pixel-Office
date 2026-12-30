@@ -6,7 +6,7 @@
 
 یک محیط نوشتن ساده، سبک و راست‌چین؛ در حال توسعه به‌عنوان بخشی از Pixel Office.
 
-[![Version](https://img.shields.io/badge/Writer-1.2%20Stable-3B9B68?style=flat-square)](./)
+[![Version](https://img.shields.io/badge/Writer-1.2%20Beta-3B9B68?style=flat-square)](./)
 [![Engine](https://img.shields.io/badge/Engine-1.0-64748B?style=flat-square)](./)
 [![Status](https://img.shields.io/badge/Status-Stable-3B9B68?style=flat-square)](./)
 
@@ -35,7 +35,7 @@
 - تغییر نام سند از نوار بالایی و نمایش وضعیت ذخیره
 - نمایش زمان آخرین ویرایش
 
-**وضعیت پروژه:** نسخه ۱.۲ پایدار منتشر شده است.
+**وضعیت پروژه:** نسخه ۱.۲ آزمایشی منتشر شده است.
 
 ## 🧩 ساختار پوشه
 
@@ -58,7 +58,7 @@ writer/
 
 ## 📚 تاریخچه نسخه‌ها
 
-### 📄 1.2 Stable — Real A4 Pagination
+### 📄 1.2 Beta — Real A4 Pagination
 **نوع انتشار:** قابلیت جدید
 
 - ایجاد صفحه‌های مستقل با ابعاد نمایشی A4
