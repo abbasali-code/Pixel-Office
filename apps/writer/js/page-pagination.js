@@ -142,7 +142,7 @@
       for (let i = 0; i < list.length && i < PAGE_LIMIT; i++) {
         const page = list[i];
         const content = pageContent(page);
-        if (!content) continue;
+        if (!content || content.clientHeight < 200) continue;
         let guard = 0;
         while (content.scrollHeight > content.clientHeight + 1 && guard++ < 80) {
           const point = overflowPoint(content);
@@ -233,6 +233,8 @@
   };
   restore();
   window.addEventListener("resize", () => requestAnimationFrame(paginate), { passive: true });
+  const layoutObserver = new ResizeObserver(() => requestAnimationFrame(paginate));
+  layoutObserver.observe(paper);
   if (document.fonts) {
     document.fonts.addEventListener?.("loadingdone", () => requestAnimationFrame(paginate));
   }
