@@ -495,7 +495,7 @@
     try {
       await bridge.flush();
       await refreshVersions();
-      setStatus("نسخه‌ها فقط در همین مرورگر ذخیره می‌شوند.");
+      setStatus("نسخه خودکار هنگام ویرایش، هر ۲ دقیقه ثبت می‌شود؛ همه‌چیز محلی است.");
     } catch (error) {
       console.error("Pixel Writer: history could not be opened.", error);
       setStatus("بارگذاری تاریخچه ناموفق بود.", "error");
@@ -529,6 +529,9 @@
   async function activateDocument(documentId) {
     activeDocumentId = documentId || null;
     selectedVersionId = null;
+    versions = [];
+    renderVersionList();
+    renderSelectedVersion();
     activationToken++;
     const token = activationToken;
     openButton.disabled = !activeDocumentId || !database;
