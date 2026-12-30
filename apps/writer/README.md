@@ -8,7 +8,7 @@
 
 [![Version](https://img.shields.io/badge/Writer-1.2%20Beta-3B9B68?style=flat-square)](./)
 [![Engine](https://img.shields.io/badge/Engine-1.0-64748B?style=flat-square)](./)
-[![Status](https://img.shields.io/badge/Status-Stable-3B9B68?style=flat-square)](./)
+[![Status](https://img.shields.io/badge/Status-Beta-DCA43B?style=flat-square)](./)
 
 [اجرای Pixel Writer](https://abbasali-code.github.io/Pixel-Office/apps/writer/) · [مخزن Pixel Office](https://github.com/abbasali-code/Pixel-Office)
 
@@ -84,6 +84,14 @@ writer/
 - محاسبه ارتفاع محتوای هر صفحه با چیدمان Flex و فضای واقعی باقی‌مانده در برگه A4
 - جلوگیری از تقسیم محتوا وقتی اندازه قابل‌استفاده صفحه هنوز توسط مرورگر محاسبه نشده است
 - فعال‌کردن اسکرول عمودی طبیعی در صفحات لمسی و واکنش مجدد به تغییر ابعاد نمایشگر
+
+#### 🛠️ 1.2 Beta — Selection & Overflow Safety
+**نوع تغییر:** رفع اشکال
+
+- حفظ مکان‌نما و محدوده متن انتخاب‌شده هنگام انتقال یا ادغام محتوای صفحه‌ها
+- جلوگیری از جابه‌جایی ناخواسته محل تایپ پس از بازصفحه‌بندی و بازیابی سند
+- جلوگیری از ساخت زنجیره‌ای صفحه‌ها برای عناصر یکپارچه‌ای که از ظرفیت یک صفحه بلندترند
+- اعمال جهت نوشتار فارسی یا انگلیسی پیش از محاسبه صفحه‌بندی هنگام بارگذاری سند
 
 ### 📊 1.1 Stable — Live Document Statistics
 **نوع انتشار:** قابلیت جدید
