@@ -13,3 +13,8 @@
 .font-import-button{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px;border:1px dashed #d9c98e;border-radius:10px;background:#fffdf5;cursor:pointer}.font-import-button>span:first-child{display:grid;width:30px;height:30px;place-items:center;border-radius:8px;background:#f8edc8;color:#7a6122;font-size:20px}.font-import-button>span:nth-child(2){display:grid;gap:3px}.font-import-button strong{font-size:10px}.font-import-button small{color:#8f8e84;font-size:8px}.font-import-button input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .font-import-status{margin:8px 2px 0;color:#96958c;font-size:8px;line-height:1.8}.font-import-status[data-state="error"]{color:#b45345}.font-import-status[data-state="success"]{color:#54805e}
 @media(max-width:680px),(pointer:coarse){.font-family-control{flex:1 1 130px;min-width:0}.font-family-trigger{width:100%;min-width:0;min-height:40px}.font-family-popover{position:fixed;top:auto;right:12px;bottom:max(12px,env(safe-area-inset-bottom));left:12px;width:auto;max-height:min(76dvh,620px);margin:auto}.font-options-list{max-height:155px}}
+
+.font-group-heading{display:flex;align-items:center;justify-content:space-between;margin:9px 3px 4px;padding:4px 5px;border-bottom:1px solid #eeece4;color:#68675e}
+.font-group-heading strong{font-size:9px;font-weight:800}
+.font-group-heading span{color:#99988f;font-size:8px}
+.font-option-copy[dir="ltr"]{text-align:left}
