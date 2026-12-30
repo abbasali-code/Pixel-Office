@@ -34,7 +34,7 @@
 }
 .writer-page-content {
   width: 100%;
-  height: 100%;
+  height: 965px;
   min-height: 0;
   overflow: hidden;
   outline: 0;
@@ -97,6 +97,7 @@
 @media (max-width: 900px), (pointer: coarse) {
   .paper { width: 100%; max-width: 794px; }
   .writer-page { padding: 43px 25px 65px; }
+  .writer-page-content { height: 1015px; }
   .page-break-button { flex: 1 1 125px; }
 }
 @media (max-width: 480px) {
