@@ -908,7 +908,7 @@
 
   // Local multi-document persistence — Pixel Writer 0.8 Beta.
   const DOCUMENT_DB_NAME = "pixel-office-writer";
-  const DOCUMENT_DB_VERSION = 2;
+  const DOCUMENT_DB_VERSION = 3;
   const DOCUMENT_STORE_NAME = "documents";
   const LEGACY_DOCUMENT_ID = "active-document";
   const AUTOSAVE_DELAY = 650;
@@ -1010,6 +1010,13 @@
 
         if (!store.indexNames.contains("updatedAt")) {
           store.createIndex("updatedAt", "updatedAt", { unique: false });
+        }
+
+        if (!database.objectStoreNames.contains("documentVersions")) {
+          const versions = database.createObjectStore("documentVersions", { keyPath: "id" });
+          versions.createIndex("documentId", "documentId", { unique: false });
+          versions.createIndex("createdAt", "createdAt", { unique: false });
+          versions.createIndex("documentIdCreatedAt", ["documentId", "createdAt"], { unique: false });
         }
       };
 
@@ -1205,6 +1212,9 @@
           setDocumentSaveStatus("pending", "در انتظار ذخیره خودکار…");
         }
       }
+      if (window.pixelWriterVersionHistory) {
+        window.pixelWriterVersionHistory.onDocumentSaved(snapshot);
+      }
       announceDocumentsUpdated();
       renderRecentDocuments();
       return true;
@@ -1266,6 +1276,46 @@
     documentHasPendingChanges = false;
     isLoadingDocument = false;
     observeDocumentChanges();
+  }
+
+  function connectVersionHistory() {
+    if (!documentDatabase || !documentStorageReady) return;
+    if (!window.pixelWriterVersionHistory) {
+      window.addEventListener("pixelwriterhistoryready", connectVersionHistory, { once: true });
+      return;
+    }
+
+    window.pixelWriterVersionHistory.connect({
+      database: documentDatabase,
+      getDocumentId: () => activeDocumentId,
+      getSnapshot: () => createDocumentSnapshot(),
+      flush: () => flushCurrentDocument(),
+      restore: async version => {
+        if (!version || !activeDocumentId) return false;
+        const restoredSnapshot = {
+          id: activeDocumentId,
+          title: version.title || normalizedDocumentTitle(),
+          html: typeof version.html === "string" ? version.html : "",
+          direction: version.direction === "ltr" ? "ltr" : "rtl",
+          textAlign: typeof version.textAlign === "string" ? version.textAlign : "",
+          background: version.background || null,
+          updatedAt: Date.now()
+        };
+        restoreDocumentSnapshot(restoredSnapshot);
+        documentHasPendingChanges = true;
+        lastEditedAt = Date.now();
+        updateLastEdited(lastEditedAt);
+        setDocumentSaveStatus("pending", "در حال بازیابی نسخه…");
+        return saveCurrentDocument();
+      }
+    });
+    window.pixelWriterVersionHistory.activateDocument(activeDocumentId);
+  }
+
+  function activateVersionHistoryDocument() {
+    if (documentStorageReady && window.pixelWriterVersionHistory) {
+      window.pixelWriterVersionHistory.activateDocument(activeDocumentId);
+    }
   }
 
   async function renderRecentDocuments() {
@@ -1347,12 +1397,16 @@
       }
 
       await removeDocument(documentDatabase, id);
+      if (window.pixelWriterVersionHistory) {
+        await window.pixelWriterVersionHistory.deleteDocument(id);
+      }
 
       if (deletingActiveDocument) {
         const remainingDocuments = await readRecentDocuments(documentDatabase, RECENT_DOCUMENT_LIMIT);
         if (remainingDocuments.length) {
           activeDocumentId = remainingDocuments[0].id;
           restoreDocumentSnapshot(remainingDocuments[0]);
+          activateVersionHistoryDocument();
           setDocumentUrl(activeDocumentId);
           documentTitleInput.disabled = false;
           editor.setAttribute("contenteditable", "true");
@@ -1363,6 +1417,7 @@
           await writeDocument(documentDatabase, freshDocument);
           activeDocumentId = freshDocument.id;
           restoreDocumentSnapshot(freshDocument);
+          activateVersionHistoryDocument();
           setDocumentUrl(activeDocumentId);
           documentTitleInput.disabled = false;
           editor.setAttribute("contenteditable", "true");
@@ -1389,11 +1444,15 @@
     try {
       await saveQueue.catch(() => {});
       await removeDocument(documentDatabase, id);
+      if (window.pixelWriterVersionHistory) {
+        await window.pixelWriterVersionHistory.deleteDocument(id);
+      }
       const remainingDocuments = await readRecentDocuments(documentDatabase, RECENT_DOCUMENT_LIMIT);
 
       if (remainingDocuments.length) {
         activeDocumentId = remainingDocuments[0].id;
         restoreDocumentSnapshot(remainingDocuments[0]);
+        activateVersionHistoryDocument();
         setDocumentUrl(activeDocumentId);
         documentTitleInput.disabled = false;
         editor.setAttribute("contenteditable", "true");
@@ -1441,6 +1500,7 @@
 
       activeDocumentId = snapshot.id;
       restoreDocumentSnapshot(snapshot);
+      activateVersionHistoryDocument();
       setDocumentUrl(activeDocumentId);
       setDocumentSaveStatus("saved", "سند بارگذاری شد");
       recentDocumentsPopover.hidden = true;
@@ -1466,6 +1526,7 @@
       await writeDocument(documentDatabase, snapshot);
       activeDocumentId = snapshot.id;
       restoreDocumentSnapshot(snapshot);
+      activateVersionHistoryDocument();
       setDocumentUrl(activeDocumentId);
       documentTitleInput.disabled = false;
       editor.setAttribute("contenteditable", "true");
@@ -1533,6 +1594,7 @@
       editor.removeAttribute("aria-disabled");
       if (pageBreakButton) pageBreakButton.disabled = false;
       documentStorageReady = true;
+      connectVersionHistory();
 
       documentObserver = new MutationObserver(() => {
         scheduleDocumentSave();
