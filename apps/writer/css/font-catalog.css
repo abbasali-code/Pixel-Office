@@ -1,3 +1,6 @@
+/* English font catalogue is served by Google Fonts; Persian font catalogue below. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&family=Roboto:wght@400;500;700&family=Source+Sans+3:wght@400;500;600;700&display=swap");
+
 /* Open-source Persian font catalogue. Estedad and Lalezar are bundled locally. */
 @import url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css");
 @import url("https://cdnjs.cloudflare.com/ajax/libs/shabnam-font/5.0.1/font-face.css");
