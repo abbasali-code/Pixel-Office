@@ -15,7 +15,7 @@
   const recentFilesList = document.getElementById("recentFilesList");
 
   const WRITER_DB_NAME = "pixel-office-writer";
-  const WRITER_DB_VERSION = 2;
+  const WRITER_DB_VERSION = 3;
   const RECENT_FILE_LIMIT = 10;
   const WRITER_STORE_NAME = "documents";
   let recentFilesLoading = false;
@@ -51,6 +51,13 @@
 
         if (!store.indexNames.contains("updatedAt")) {
           store.createIndex("updatedAt", "updatedAt", { unique: false });
+        }
+
+        if (!database.objectStoreNames.contains("documentVersions")) {
+          const versions = database.createObjectStore("documentVersions", { keyPath: "id" });
+          versions.createIndex("documentId", "documentId", { unique: false });
+          versions.createIndex("createdAt", "createdAt", { unique: false });
+          versions.createIndex("documentIdCreatedAt", ["documentId", "createdAt"], { unique: false });
         }
       };
       request.onsuccess = () => {
