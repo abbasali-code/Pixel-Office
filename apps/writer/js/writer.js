@@ -1234,12 +1234,12 @@
 
     documentTitleInput.value = snapshot.title || "بدون عنوان";
     editor.innerHTML = typeof snapshot.html === "string" ? snapshot.html : "";
-    if (window.pixelWriterPagination) window.pixelWriterPagination.reflow();
-    if (window.pixelWriterBackground) window.pixelWriterBackground.setState(snapshot.background || null);
     const direction = snapshot.direction === "ltr" ? "ltr" : "rtl";
     editor.setAttribute("dir", direction);
     editor.style.textAlign = snapshot.textAlign ||
       (direction === "rtl" ? "right" : "left");
+    if (window.pixelWriterPagination) window.pixelWriterPagination.reflow();
+    if (window.pixelWriterBackground) window.pixelWriterBackground.setState(snapshot.background || null);
 
     const isRtl = direction === "rtl";
     rtlButton.classList.toggle("is-active", isRtl);
