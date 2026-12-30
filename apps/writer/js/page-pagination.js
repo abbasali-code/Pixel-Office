@@ -233,8 +233,10 @@
   };
   restore();
   window.addEventListener("resize", () => requestAnimationFrame(paginate), { passive: true });
-  const layoutObserver = new ResizeObserver(() => requestAnimationFrame(paginate));
-  layoutObserver.observe(paper);
+  if ("ResizeObserver" in window) {
+    const layoutObserver = new ResizeObserver(() => requestAnimationFrame(paginate));
+    layoutObserver.observe(paper);
+  }
   if (document.fonts) {
     document.fonts.addEventListener?.("loadingdone", () => requestAnimationFrame(paginate));
   }
