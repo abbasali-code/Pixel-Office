@@ -229,6 +229,7 @@
     editor.innerHTML = state.html;
     if (window.pixelWriterPagination) window.pixelWriterPagination.restore();
     restoreSelectionState(state.selection);
+    if (window.pixelWriterPagination) window.pixelWriterPagination.reflow();
     isRestoringHistory = false;
 
     lastObservedState = captureEditorState();
@@ -1233,7 +1234,7 @@
 
     documentTitleInput.value = snapshot.title || "بدون عنوان";
     editor.innerHTML = typeof snapshot.html === "string" ? snapshot.html : "";
-    if (window.pixelWriterPagination) window.pixelWriterPagination.restore();
+    if (window.pixelWriterPagination) window.pixelWriterPagination.reflow();
     if (window.pixelWriterBackground) window.pixelWriterBackground.setState(snapshot.background || null);
     const direction = snapshot.direction === "ltr" ? "ltr" : "rtl";
     editor.setAttribute("dir", direction);
