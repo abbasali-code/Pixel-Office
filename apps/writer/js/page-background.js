@@ -66,6 +66,11 @@
       paper.style.background = preset.background;
       paper.style.backgroundSize = preset.size || "auto";
     }
+    document.querySelectorAll(".writer-page").forEach(page => {
+      page.style.background = state.image ? "transparent" : paper.style.background;
+      page.style.backgroundSize = paper.style.backgroundSize || "auto";
+      page.style.backgroundPosition = "top left";
+    });
     if (state.image) {
       if (state.image instanceof Blob) {
         if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -289,5 +294,6 @@
       render();
     }
   };
+  window.addEventListener("pixelwriterpageschange", render);
   render();
 })();
