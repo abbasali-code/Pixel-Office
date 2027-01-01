@@ -148,7 +148,7 @@
     }
 
     const paragraph = element.closest(
-      "p, h1, h2, h3, h4, h5, h6, blockquote, li"
+      "p, h1, h2, h3, h4, h5, h6, blockquote"
     );
     if (paragraph && editor.contains(paragraph) &&
         !paragraph.closest(".pw-smart-block, .pw-fold-section")) {
@@ -204,7 +204,7 @@
     const node = range.startContainer;
     const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
     const block = element && element.closest(
-      "p, h1, h2, h3, h4, h5, h6, blockquote, li"
+      "p, h1, h2, h3, h4, h5, h6, blockquote"
     );
     if (!block || !editor.contains(block) ||
         block.closest(".pw-smart-block, .pw-fold-section, table")) return range;
