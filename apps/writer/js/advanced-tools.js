@@ -200,6 +200,36 @@
     setCaret(line, 1);
   }
 
+  function splitTextBlockAtCaret(range) {
+    const node = range.startContainer;
+    const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+    const block = element && element.closest(
+      "p, h1, h2, h3, h4, h5, h6, blockquote, li"
+    );
+    if (!block || !editor.contains(block) ||
+        block.closest(".pw-smart-block, .pw-fold-section, table")) return range;
+
+    const tailRange = document.createRange();
+    try {
+      tailRange.setStart(range.startContainer, range.startOffset);
+      tailRange.setEnd(block, block.childNodes.length);
+    } catch {
+      return range;
+    }
+
+    const tail = tailRange.extractContents();
+    if (tail.childNodes.length) {
+      const continuation = block.cloneNode(false);
+      continuation.append(tail);
+      block.parentNode.insertBefore(continuation, block.nextSibling);
+    }
+
+    const insertion = document.createRange();
+    insertion.setStartAfter(block);
+    insertion.collapse(true);
+    return insertion;
+  }
+
   function insertNodeAtSelection(node, options = {}) {
     let range = getSelectionRange() || endOfDocumentRange();
     range = normalizeInsertionRange(range);
@@ -207,6 +237,8 @@
 
     try {
       range.deleteContents();
+      range.collapse(true);
+      range = splitTextBlockAtCaret(range);
       range.insertNode(node);
       if (options.caretInside) {
         options.caretInside();
