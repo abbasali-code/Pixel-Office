@@ -829,6 +829,9 @@
   }
 
   function getImageDropRange(x, y) {
+    const hitTarget = document.elementFromPoint(x, y);
+    if (!hitTarget || (hitTarget !== editor && !editor.contains(hitTarget))) return null;
+
     let range = rangeAtPoint(x, y);
     if (!range || !insideEditor(range.startContainer)) {
       range = fallbackDropRange(x, y);
@@ -911,6 +914,7 @@
     }
 
     suppressImageClick = true;
+    requestAnimationFrame(() => { suppressImageClick = false; });
     const range = getImageDropRange(event.clientX, event.clientY);
     if (!range || !dispatchBefore("insertFromPaste")) {
       selectImage(drag.frame);
