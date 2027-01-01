@@ -51,7 +51,8 @@ writer/
 │   ├── writer.css
 │   ├── font-manager.css
 │   ├── font-catalog.css
-│   └── page-background.css
+│   ├── page-background.css
+│   └── smart-blocks.css
 └── js/
     ├── page-pagination.js
     ├── writer.js
