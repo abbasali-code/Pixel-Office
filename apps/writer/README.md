@@ -57,7 +57,8 @@ writer/
     ├── page-pagination.js
     ├── writer.js
     ├── font-manager.js
-    └── page-background.js
+    ├── page-background.js
+    └── smart-blocks.js
 ```
 
 ## 📚 تاریخچه نسخه‌ها
