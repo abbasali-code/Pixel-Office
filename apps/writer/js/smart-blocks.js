@@ -55,19 +55,19 @@
     }
   }
 
-  function dispatchBeforeInput() {
+  function dispatchBeforeInput(inputType = INPUT_TYPE) {
     return editor.dispatchEvent(new InputEvent("beforeinput", {
       bubbles: true,
       cancelable: true,
-      inputType: INPUT_TYPE,
+      inputType,
       data: null
     }));
   }
 
-  function dispatchInput() {
+  function dispatchInput(inputType = INPUT_TYPE) {
     editor.dispatchEvent(new InputEvent("input", {
       bubbles: true,
-      inputType: INPUT_TYPE,
+      inputType,
       data: null
     }));
   }
@@ -144,6 +144,20 @@
     identity.append(icon, title);
 
     const actions = makeElement("div", "pw-smart-block__actions");
+    actions.append(
+      makeActionButton(
+        "move-up",
+        "انتقال بلوک به بالا",
+        "↑",
+        "pw-smart-block__action pw-smart-block__move"
+      ),
+      makeActionButton(
+        "move-down",
+        "انتقال بلوک به پایین",
+        "↓",
+        "pw-smart-block__action pw-smart-block__move"
+      )
+    );
     if (type === "checklist") {
       actions.append(makeActionButton(
         "add-item",
@@ -179,8 +193,14 @@
     label.setAttribute("dir", "auto");
     label.setAttribute("spellcheck", "true");
 
+    const remove = makeElement("button", "pw-smart-check-remove", "×");
+    remove.type = "button";
+    remove.dataset.smartBlockAction = "remove-item";
+    remove.setAttribute("aria-label", "حذف این مورد");
+    remove.title = "حذف این مورد";
+
     if (checked) row.classList.add("is-checked");
-    row.append(toggle, label);
+    row.append(toggle, label, remove);
     return row;
   }
 
@@ -234,6 +254,18 @@
     selection.addRange(range);
   }
 
+  function placeCaretInText(node, offset = 0) {
+    editor.focus({ preventScroll: true });
+    const selection = window.getSelection();
+    if (!selection) return;
+
+    const range = document.createRange();
+    range.setStart(node, Math.max(0, Math.min(offset, node.length)));
+    range.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
   function placeCaretInside(node) {
     editor.focus({ preventScroll: true });
     const selection = window.getSelection();
@@ -260,7 +292,13 @@
 
     try {
       range.insertNode(block);
-      placeCaretAfter(block);
+
+      // Keep a genuine editable caret position after every non-editable block.
+      const afterLine = document.createTextNode("\n");
+      block.parentNode.insertBefore(afterLine, block.nextSibling);
+      placeCaretInText(afterLine, 1);
+      updateMoveButtonStates(block.parentNode);
+
       dispatchInput();
       closeMenu();
       savedRange = null;
@@ -292,12 +330,95 @@
     dispatchInput();
   }
 
+  function takeTrailingLine(block) {
+    const candidate = block && block.nextSibling;
+    if (!candidate || candidate.nodeType !== Node.TEXT_NODE) return null;
+
+    const match = (candidate.nodeValue || "").match(/^\n+/u);
+    if (!match) return null;
+
+    const line = document.createTextNode(match[0]);
+    if (match[0].length === candidate.length) candidate.remove();
+    else candidate.deleteData(0, match[0].length);
+    return line;
+  }
+
+  function getAfterBlockAnchor(block) {
+    const candidate = block && block.nextSibling;
+    if (!candidate || candidate.nodeType !== Node.TEXT_NODE) return candidate;
+    const match = (candidate.nodeValue || "").match(/^\n+/u);
+    if (!match) return candidate;
+    if (match[0].length === candidate.length) return candidate.nextSibling;
+    return candidate.splitText(match[0].length);
+  }
+
+  function updateMoveButtonStates(parent) {
+    if (!parent) return;
+    const blocks = Array.from(parent.children).filter(node =>
+      node.classList.contains("pw-smart-block")
+    );
+    blocks.forEach((block, index) => {
+      const up = block.querySelector('[data-smart-block-action="move-up"]');
+      const down = block.querySelector('[data-smart-block-action="move-down"]');
+      if (up) up.disabled = index === 0;
+      if (down) down.disabled = index === blocks.length - 1;
+    });
+  }
+
+  function moveBlock(button, direction) {
+    const block = button.closest(".pw-smart-block");
+    const parent = block && block.parentElement;
+    if (!block || !parent) return;
+
+    const blocks = Array.from(parent.children).filter(node =>
+      node.classList.contains("pw-smart-block")
+    );
+    const index = blocks.indexOf(block);
+    const target = direction === "up" ? blocks[index - 1] : blocks[index + 1];
+    if (!target || !dispatchBeforeInput()) return;
+
+    const trailingLine = takeTrailingLine(block);
+    if (direction === "up") {
+      parent.insertBefore(block, target);
+    } else {
+      const anchor = getAfterBlockAnchor(target);
+      parent.insertBefore(block, anchor);
+    }
+    if (trailingLine) parent.insertBefore(trailingLine, block.nextSibling);
+
+    updateMoveButtonStates(parent);
+    dispatchInput();
+  }
+
+  function removeChecklistItem(button) {
+    const row = button.closest(".pw-smart-check-item");
+    const list = row && row.parentElement;
+    const block = row && row.closest(".pw-smart-block");
+    if (!row || !list || !block || !dispatchBeforeInput()) return;
+
+    const rows = Array.from(list.children);
+    const index = rows.indexOf(row);
+    const next = rows[index + 1];
+    const previous = rows[index - 1];
+    row.remove();
+    dispatchInput();
+
+    const nextLabel = next && next.querySelector(".pw-smart-check-label");
+    const previousLabel = previous && previous.querySelector(".pw-smart-check-label");
+    if (nextLabel || previousLabel) placeCaretInside(nextLabel || previousLabel);
+    else {
+      const addButton = block.querySelector('[data-smart-block-action="add-item"]');
+      if (addButton) addButton.focus({ preventScroll: true });
+    }
+  }
+
   function removeBlock(button) {
     const block = button.closest(".pw-smart-block");
     const parent = block && block.parentNode;
     if (!block || !parent || !dispatchBeforeInput()) return;
 
     const index = Array.prototype.indexOf.call(parent.childNodes, block);
+    takeTrailingLine(block);
     block.remove();
 
     editor.focus({ preventScroll: true });
@@ -309,6 +430,7 @@
       selection.removeAllRanges();
       selection.addRange(range);
     }
+    updateMoveButtonStates(parent);
     dispatchInput();
   }
 
@@ -345,8 +467,138 @@
     const action = button.dataset.smartBlockAction;
     if (action === "toggle-item") updateChecklistItem(button);
     else if (action === "add-item") addChecklistItem(button);
+    else if (action === "remove-item") removeChecklistItem(button);
+    else if (action === "move-up") moveBlock(button, "up");
+    else if (action === "move-down") moveBlock(button, "down");
     else if (action === "remove") removeBlock(button);
   });
+
+
+  function caretRangeFromPoint(x, y) {
+    if (typeof document.caretRangeFromPoint === "function") {
+      return document.caretRangeFromPoint(x, y);
+    }
+    if (typeof document.caretPositionFromPoint === "function") {
+      const point = document.caretPositionFromPoint(x, y);
+      if (!point) return null;
+      const range = document.createRange();
+      range.setStart(point.offsetNode, point.offset);
+      range.collapse(true);
+      return range;
+    }
+    return null;
+  }
+
+  function isNearExistingTextCaret(range, y, lineHeight, content) {
+    if (!range || range.startContainer.nodeType !== Node.TEXT_NODE ||
+        !content.contains(range.startContainer)) return false;
+
+    const node = range.startContainer;
+    const offset = range.startOffset;
+    if (!node.length) return false;
+
+    const probe = document.createRange();
+    if (offset < node.length) {
+      probe.setStart(node, offset);
+      probe.setEnd(node, offset + 1);
+    } else if (offset > 0) {
+      probe.setStart(node, offset - 1);
+      probe.setEnd(node, offset);
+    } else {
+      return false;
+    }
+
+    const rect = probe.getBoundingClientRect();
+    if (!rect.height) return false;
+    const centerY = rect.top + rect.height / 2;
+    return Math.abs(centerY - y) <= lineHeight * 0.48;
+  }
+
+  function visualRect(node) {
+    if (!node || node.nodeType === Node.COMMENT_NODE) return null;
+    const range = document.createRange();
+    try {
+      if (node.nodeType === Node.TEXT_NODE) range.selectNodeContents(node);
+      else range.selectNode(node);
+      const rect = range.getBoundingClientRect();
+      return rect.height ? rect : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function insertAtNearestLine(event, content) {
+    const style = getComputedStyle(content);
+    const lineHeight = parseFloat(style.lineHeight) ||
+      (parseFloat(style.fontSize) || 14) * 2.15;
+    const contentRect = content.getBoundingClientRect();
+    const clickY = Math.min(
+      Math.max(event.clientY, contentRect.top + 1),
+      contentRect.bottom - 1
+    );
+
+    let previous = null;
+    let previousRect = null;
+    let next = null;
+
+    Array.from(content.childNodes).forEach(node => {
+      if (node.nodeType === Node.COMMENT_NODE || next) return;
+      const rect = visualRect(node);
+      if (!rect) return;
+
+      if (rect.bottom <= clickY) {
+        previous = node;
+        previousRect = rect;
+      } else if (rect.top >= clickY) {
+        next = node;
+      } else {
+        previous = node;
+        previousRect = rect;
+      }
+    });
+
+    let baseY = previousRect
+      ? previousRect.bottom
+      : contentRect.top + (parseFloat(style.paddingTop) || 0);
+    if (previous && previous.nodeType === Node.ELEMENT_NODE) {
+      baseY += parseFloat(getComputedStyle(previous).marginBottom) || 0;
+    }
+
+    const rows = Math.max(0, Math.min(
+      80,
+      Math.round((clickY - baseY) / lineHeight)
+    ));
+    const gap = document.createTextNode("\n".repeat(rows + 1));
+    content.insertBefore(gap, next || null);
+    placeCaretInText(gap, rows);
+  }
+
+  function handleBlankSurfaceClick(event) {
+    const target = elementFromNode(event.target);
+    if (!target || target.closest(".pw-smart-block") ||
+        target.closest("[data-smart-block-action]")) return;
+
+    const page = target.matches(".writer-page")
+      ? target
+      : target.closest(".writer-page");
+    const content = target.matches(".writer-page-content")
+      ? target
+      : page && page.querySelector(".writer-page-content");
+    if (!content || (target !== content && target !== page)) return;
+
+    const style = getComputedStyle(content);
+    const lineHeight = parseFloat(style.lineHeight) ||
+      (parseFloat(style.fontSize) || 14) * 2.15;
+    const nearest = caretRangeFromPoint(event.clientX, event.clientY);
+    if (isNearExistingTextCaret(nearest, event.clientY, lineHeight, content)) return;
+
+    if (!dispatchBeforeInput("insertParagraph")) return;
+    event.preventDefault();
+    insertAtNearestLine(event, content);
+    dispatchInput("insertParagraph");
+  }
+
+  editor.addEventListener("click", handleBlankSurfaceClick);
 
   document.addEventListener("pointerdown", event => {
     if (!control.contains(event.target)) closeMenu();
