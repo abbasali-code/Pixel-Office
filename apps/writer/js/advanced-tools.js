@@ -674,7 +674,6 @@
       if (window.pixelWriterPagination) {
         window.pixelWriterPagination.paginate();
       }
-      renderResizeHandles();
       return;
     }
 
@@ -685,7 +684,6 @@
       drag.cols[drag.leftIndex].style.width = (leftWidth / drag.tableWidth * 100) + "%";
       drag.cols[drag.rightIndex].style.width = (rightWidth / drag.tableWidth * 100) + "%";
       if (window.pixelWriterPagination) window.pixelWriterPagination.paginate();
-      renderResizeHandles();
       return;
     }
 
@@ -695,7 +693,6 @@
     drag.first.style.height = firstHeight + "px";
     drag.second.style.height = secondHeight + "px";
     if (window.pixelWriterPagination) window.pixelWriterPagination.paginate();
-    renderResizeHandles();
   }
 
   function finishResize(event) {
@@ -703,13 +700,11 @@
     if (!drag || (event && event.pointerId !== undefined &&
         event.pointerId !== drag.pointerId)) return;
     document.removeEventListener("pointermove", moveResize);
+    document.removeEventListener("pointerup", finishResize);
     document.removeEventListener("pointercancel", finishResize);
     resizeDrag = null;
-    if (drag.changed) {
-      dispatchInput("insertFromPaste");
-    } else {
-      renderResizeHandles();
-    }
+    if (drag.changed) dispatchInput("insertFromPaste");
+    renderResizeHandles();
   }
 
   resizeOverlay.addEventListener("pointerdown", startResize);
@@ -763,8 +758,7 @@
       figure.append(image);
 
       if (insertNodeAtSelection(figure)) {
-        selectedImage = figure;
-        frameButton.disabled = false;
+        selectImage(figure);
       }
     } catch (error) {
       console.error("Pixel Writer: image load failed.", error);
@@ -793,6 +787,7 @@
       selectedImage.classList.remove(...frameClasses);
       selectedImage.classList.add("pw-image-frame--" + button.dataset.pwFrame);
       dispatchInput("insertFromPaste");
+      renderResizeHandles();
       frameMenu.hidden = true;
       frameButton.setAttribute("aria-expanded", "false");
     });
@@ -846,7 +841,10 @@
     const columns = Math.min(8, Math.max(1,
       Number(document.getElementById("pwTableColumns").value) || 3));
     const table = createTable(rows, columns);
-    if (insertNodeAtSelection(table)) tableDialog.close();
+    if (insertNodeAtSelection(table)) {
+      tableDialog.close();
+      selectTable(table);
+    }
   });
 
   function applyTextStyle(style, styleId) {
