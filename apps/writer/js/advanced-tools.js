@@ -147,14 +147,6 @@
       return range;
     }
 
-    const paragraph = element.closest(
-      "p, h1, h2, h3, h4, h5, h6, blockquote"
-    );
-    if (paragraph && editor.contains(paragraph) &&
-        !paragraph.closest(".pw-smart-block, .pw-fold-section")) {
-      range.setStartAfter(paragraph);
-      range.collapse(true);
-    }
     return range;
   }
 
