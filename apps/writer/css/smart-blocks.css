@@ -167,6 +167,22 @@
   gap: 5px;
 }
 
+.pw-smart-block__move {
+  color: #8c887a;
+  font-size: 14px;
+}
+
+.pw-smart-block__action:disabled {
+  opacity: .25;
+  cursor: not-allowed;
+}
+
+.pw-smart-block__action:disabled:hover {
+  border-color: transparent;
+  background: rgba(255, 255, 255, .7);
+  color: #77746b;
+}
+
 .pw-smart-block__action {
   display: grid;
   width: 26px;
@@ -251,11 +267,36 @@
 
 .pw-smart-check-item {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr) 22px;
   align-items: start;
   gap: 9px;
   min-height: 25px;
   direction: rtl;
+}
+
+.pw-smart-check-remove {
+  display: grid;
+  width: 21px;
+  height: 21px;
+  margin-top: 2px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #a49d90;
+  font-size: 16px;
+  line-height: 1;
+  opacity: .5;
+  cursor: pointer;
+}
+
+.pw-smart-check-remove:hover,
+.pw-smart-check-remove:focus-visible {
+  border-color: #ead7d1;
+  background: #fff;
+  color: #a44e43;
+  opacity: 1;
+  outline: 0;
 }
 
 .pw-smart-check-toggle {
@@ -362,5 +403,9 @@
 
   .pw-smart-block__code {
     font-size: 11px;
+  }
+
+  .pw-smart-check-remove {
+    opacity: .8;
   }
 }
