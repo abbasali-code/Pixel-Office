@@ -276,7 +276,7 @@
     const candidate = children[index];
     if (!candidate || candidate.nodeType !== Node.ELEMENT_NODE) return null;
 
-    const atomicSelector = "img,video,iframe,svg,canvas,table,.pw-smart-block";
+    const atomicSelector = "img,video,iframe,svg,canvas,table,.pw-smart-block,.pw-fold-section,.pw-image-frame";
     if (!candidate.matches(atomicSelector) && !candidate.querySelector(atomicSelector)) {
       return null;
     }
@@ -306,7 +306,7 @@
     while ((node = walker.nextNode())) {
       const value = node.nodeValue || "";
       if (!value.length) continue;
-      if (node.parentElement && node.parentElement.closest(".pw-smart-block")) continue;
+      if (node.parentElement && node.parentElement.closest(".pw-smart-block,.pw-fold-section,.pw-image-frame,table")) continue;
 
       const fullRange = document.createRange();
       fullRange.selectNodeContents(node);
@@ -345,7 +345,7 @@
   function isPageEmpty(page) {
     const content = pageContent(page);
     if (!content) return true;
-    if (content.querySelector("img,table,hr,video,iframe,svg,canvas,.pw-smart-block")) return false;
+    if (content.querySelector("img,table,hr,video,iframe,svg,canvas,.pw-smart-block,.pw-fold-section,.pw-image-frame")) return false;
     if (hasSelectionMarker(content)) return false;
     return !(content.textContent || "").replace(/\u00a0/gu, " ").trim();
   }
