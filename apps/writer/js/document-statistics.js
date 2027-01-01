@@ -43,6 +43,10 @@
     let hasRootInlineContent = false;
 
     function countBlock(element) {
+      if (element.classList && element.classList.contains("pw-smart-block")) {
+        count += 1;
+        return;
+      }
       const nestedBlocks = Array.from(element.children).filter(isBlock);
       if (!nestedBlocks.length) {
         count += 1;
@@ -96,6 +100,7 @@
         return;
       }
       if (node.nodeType !== Node.ELEMENT_NODE) return;
+      if (node.classList.contains("pw-smart-block__header") || node.tagName === "BUTTON") return;
       if (node.tagName === "BR") {
         appendLineBreak();
         return;
