@@ -69,6 +69,8 @@
   let selectedImage = null;
   let selectedTable = null;
   let resizeDrag = null;
+  let imageMoveDrag = null;
+  let suppressImageClick = false;
   let customStyles = readCustomStyles();
 
   const resizeOverlay = document.createElement("div");
@@ -297,9 +299,9 @@
 
     const clearTitle = makeButton(
       "pw-fold-clear-title",
-      "×",
+      "حذف تیتر",
       "clear-fold-title",
-      "پاک کردن عنوان"
+      "پاک کردن عنوان بخش"
     );
 
     heading.append(toggle, title, clearTitle);
@@ -451,9 +453,8 @@
 
   function renderImageResizeHandles() {
     if (!selectedImage || !editor.contains(selectedImage)) return;
-    const image = selectedImage.querySelector("img");
-    if (!image || !image.getBoundingClientRect().width) return;
     const rect = selectedImage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     const points = {
       nw: [rect.left, rect.top],
       n: [rect.left + rect.width / 2, rect.top],
@@ -543,6 +544,12 @@
   }
 
   editor.addEventListener("click", event => {
+    if (suppressImageClick) {
+      suppressImageClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     const frame = event.target.closest(".pw-image-frame");
     if (frame && editor.contains(frame)) {
       selectImage(frame);
@@ -575,6 +582,19 @@
     return Array.from(group.children);
   }
 
+  function ensureColumnGroup(table) {
+    let group = table.querySelector(":scope > colgroup");
+    const count = table.rows[0] ? table.rows[0].cells.length : 0;
+    if (!group) {
+      group = document.createElement("colgroup");
+      for (let index = 0; index < count; index++) {
+        group.append(document.createElement("col"));
+      }
+      table.insertBefore(group, table.firstChild);
+    }
+    return Array.from(group.children);
+  }
+
   function startResize(event) {
     const handle = event.target.closest(".pw-resize-handle");
     if (!handle) return;
@@ -592,63 +612,83 @@
     if (kind === "pw-image-resize" && selectedImage) {
       const image = selectedImage.querySelector("img");
       if (!image) return;
+
       const rect = image.getBoundingClientRect();
-      const cssWidth = image.offsetWidth || rect.width;
-      const scale = rect.width / Math.max(1, cssWidth);
-      const naturalRatio = image.naturalWidth && image.naturalHeight
-        ? image.naturalWidth / image.naturalHeight
-        : rect.width / Math.max(1, rect.height);
+      const width = image.offsetWidth || rect.width;
+      const height = image.offsetHeight || rect.height;
       const content = selectedImage.closest(".writer-page-content");
-      const maxWidth = Math.max(48, (content ? content.clientWidth : cssWidth) - 8);
-      const maxByHeight = 850 * naturalRatio;
-      const maxAllowed = Math.max(48, Math.min(maxWidth, maxByHeight));
-      const direction = handle.classList.contains("nw") ? "nw"
-        : handle.classList.contains("ne") ? "ne"
-        : handle.classList.contains("sw") ? "sw"
-        : handle.classList.contains("se") ? "se"
-        : handle.classList.contains("n") ? "n"
-        : handle.classList.contains("s") ? "s"
-        : handle.classList.contains("w") ? "w" : "e";
-      const startHeight = cssWidth / naturalRatio;
+      const frameStyle = getComputedStyle(selectedImage);
+      const horizontalPadding =
+        (parseFloat(frameStyle.paddingLeft) || 0) +
+        (parseFloat(frameStyle.paddingRight) || 0) +
+        (parseFloat(frameStyle.borderLeftWidth) || 0) +
+        (parseFloat(frameStyle.borderRightWidth) || 0);
+      const scaleX = rect.width / Math.max(1, width);
+      const scaleY = rect.height / Math.max(1, height);
+      const maxWidth = Math.max(48,
+        (content ? content.clientWidth : width) - horizontalPadding - 4);
+      const direction = ["nw", "n", "ne", "e", "se", "s", "sw", "w"]
+        .find(position => handle.classList.contains(position)) || "se";
 
       resizeDrag = {
         pointerId, kind, handle, image, startX, startY,
-        cssWidth, scale, naturalRatio, maxAllowed,
-        startHeight, direction, changed: false
+        startWidth: width,
+        startHeight: height,
+        scaleX, scaleY,
+        maxWidth,
+        maxHeight: 900,
+        direction,
+        changed: false
       };
     } else if (kind === "pw-table-col-resize" && selectedTable) {
       const cells = selectedTable.rows[0]
         ? Array.from(selectedTable.rows[0].cells)
         : [];
-      const first = cells[index], second = cells[index + 1];
+      const first = cells[index];
+      const second = cells[index + 1];
       if (!first || !second) return;
+
+      const tableRect = selectedTable.getBoundingClientRect();
+      const tableWidth = selectedTable.offsetWidth || tableRect.width;
+      const scaleX = tableRect.width / Math.max(1, tableWidth);
       const a = first.getBoundingClientRect();
       const b = second.getBoundingClientRect();
-      const leftIndex = (a.left + a.right) / 2 < (b.left + b.right) / 2
-        ? index : index + 1;
-      const rightIndex = leftIndex === index ? index + 1 : index;
+      const visualLeftIndex = a.left <= b.left ? index : index + 1;
+      const visualRightIndex = visualLeftIndex === index ? index + 1 : index;
       const cols = ensureColumnGroup(selectedTable);
-      const tableWidth = selectedTable.getBoundingClientRect().width;
+      if (cols.length !== cells.length) return;
+
+      selectedTable.style.tableLayout = "fixed";
+      selectedTable.style.width = tableWidth + "px";
+      const widths = cells.map(cell =>
+        cell.getBoundingClientRect().width / Math.max(.01, scaleX)
+      );
+      cols.forEach((col, columnIndex) => {
+        col.style.width = widths[columnIndex] + "px";
+      });
+
       resizeDrag = {
         pointerId, kind, handle, startX, startY,
-        cols, tableWidth, leftIndex, rightIndex,
-        leftStart: cols[leftIndex].style.width
-          ? parseFloat(cols[leftIndex].style.width) * tableWidth / 100
-          : cells[leftIndex].getBoundingClientRect().width,
-        rightStart: cols[rightIndex].style.width
-          ? parseFloat(cols[rightIndex].style.width) * tableWidth / 100
-          : cells[rightIndex].getBoundingClientRect().width,
+        cols, tableWidth, scaleX,
+        leftIndex: visualLeftIndex,
+        rightIndex: visualRightIndex,
+        leftStart: widths[visualLeftIndex],
+        rightStart: widths[visualRightIndex],
         changed: false
       };
     } else if (kind === "pw-table-row-resize" && selectedTable) {
       const rows = Array.from(selectedTable.rows);
-      const first = rows[index], second = rows[index + 1];
+      const first = rows[index];
+      const second = rows[index + 1];
       if (!first || !second) return;
+
+      const tableRect = selectedTable.getBoundingClientRect();
+      const scaleY = tableRect.height / Math.max(1, selectedTable.offsetHeight || tableRect.height);
       resizeDrag = {
         pointerId, kind, handle, startX, startY,
-        first, second,
-        firstStart: first.getBoundingClientRect().height,
-        secondStart: second.getBoundingClientRect().height,
+        first, second, scaleY,
+        firstStart: first.getBoundingClientRect().height / Math.max(.01, scaleY),
+        secondStart: second.getBoundingClientRect().height / Math.max(.01, scaleY),
         changed: false
       };
     } else {
@@ -657,8 +697,15 @@
 
     try { handle.setPointerCapture(pointerId); } catch {}
     document.addEventListener("pointermove", moveResize, { passive: false });
-    document.addEventListener("pointerup", finishResize, { once: true });
-    document.addEventListener("pointercancel", finishResize, { once: true });
+    document.addEventListener("pointerup", finishResize);
+    document.addEventListener("pointercancel", finishResize);
+  }
+
+  function setRowHeight(row, height) {
+    Array.from(row.cells).forEach(cell => {
+      cell.style.height = height + "px";
+      cell.style.minHeight = "28px";
+    });
   }
 
   function moveResize(event) {
@@ -666,30 +713,31 @@
     if (!drag || event.pointerId !== drag.pointerId) return;
     event.preventDefault();
 
-    const dx = event.clientX - drag.startX;
-    const dy = event.clientY - drag.startY;
-    if (Math.abs(dx) + Math.abs(dy) < 1) return;
-    drag.changed = true;
+    const dx = (event.clientX - drag.startX) / (drag.scaleX || 1);
+    const dy = (event.clientY - drag.startY) / (drag.scaleY || 1);
 
     if (drag.kind === "pw-image-resize") {
-      const dir = drag.direction;
-      const horizontalSign = dir.includes("e") ? 1 : dir.includes("w") ? -1 : 0;
-      const verticalSign = dir.includes("s") ? 1 : dir.includes("n") ? -1 : 0;
-      const byWidth = drag.cssWidth + (dx * horizontalSign) / drag.scale;
-      const byHeight = (drag.startHeight + (dy * verticalSign) / drag.scale) * drag.naturalRatio;
-      let width;
-      if (horizontalSign && verticalSign) {
-        width = Math.abs(byWidth - drag.cssWidth) >= Math.abs(byHeight - drag.cssWidth)
-          ? byWidth : byHeight;
-      } else {
-        width = horizontalSign ? byWidth : byHeight;
-      }
-      width = Math.max(48, Math.min(drag.maxAllowed, width));
+      const direction = drag.direction;
+      const horizontalSign = direction.includes("e") ? 1 : direction.includes("w") ? -1 : 0;
+      const verticalSign = direction.includes("s") ? 1 : direction.includes("n") ? -1 : 0;
+      if (!horizontalSign && !verticalSign) return;
+
+      const nextWidth = horizontalSign
+        ? drag.startWidth + dx * horizontalSign
+        : drag.startWidth;
+      const nextHeight = verticalSign
+        ? drag.startHeight + dy * verticalSign
+        : drag.startHeight;
+      const width = Math.max(48, Math.min(drag.maxWidth, nextWidth));
+      const height = Math.max(36, Math.min(drag.maxHeight, nextHeight));
+
+      drag.image.style.maxWidth = "100%";
+      drag.image.style.maxHeight = "none";
       drag.image.style.width = width + "px";
-      drag.image.style.height = "auto";
-      if (window.pixelWriterPagination) {
-        window.pixelWriterPagination.paginate();
-      }
+      drag.image.style.height = height + "px";
+      drag.image.style.objectFit = "fill";
+      drag.changed = true;
+      if (window.pixelWriterPagination) window.pixelWriterPagination.paginate();
       return;
     }
 
@@ -697,8 +745,10 @@
       const leftWidth = drag.leftStart + dx;
       const rightWidth = drag.rightStart - dx;
       if (leftWidth < 42 || rightWidth < 42) return;
-      drag.cols[drag.leftIndex].style.width = (leftWidth / drag.tableWidth * 100) + "%";
-      drag.cols[drag.rightIndex].style.width = (rightWidth / drag.tableWidth * 100) + "%";
+
+      drag.cols[drag.leftIndex].style.width = leftWidth + "px";
+      drag.cols[drag.rightIndex].style.width = rightWidth + "px";
+      drag.changed = true;
       if (window.pixelWriterPagination) window.pixelWriterPagination.paginate();
       return;
     }
@@ -706,8 +756,10 @@
     const firstHeight = drag.firstStart + dy;
     const secondHeight = drag.secondStart - dy;
     if (firstHeight < 28 || secondHeight < 28) return;
-    drag.first.style.height = firstHeight + "px";
-    drag.second.style.height = secondHeight + "px";
+
+    setRowHeight(drag.first, firstHeight);
+    setRowHeight(drag.second, secondHeight);
+    drag.changed = true;
     if (window.pixelWriterPagination) window.pixelWriterPagination.paginate();
   }
 
@@ -724,6 +776,192 @@
   }
 
   resizeOverlay.addEventListener("pointerdown", startResize);
+
+  function rangeAtPoint(x, y) {
+    if (typeof document.caretPositionFromPoint === "function") {
+      const point = document.caretPositionFromPoint(x, y);
+      if (point) {
+        const range = document.createRange();
+        range.setStart(point.offsetNode, point.offset);
+        range.collapse(true);
+        return range;
+      }
+    }
+    if (typeof document.caretRangeFromPoint === "function") {
+      return document.caretRangeFromPoint(x, y);
+    }
+    return null;
+  }
+
+  function fallbackDropRange(x, y) {
+    const contents = Array.from(editor.querySelectorAll(".writer-page-content"));
+    if (!contents.length) return null;
+
+    let content = contents[0];
+    let bestDistance = Infinity;
+    contents.forEach(item => {
+      const rect = item.getBoundingClientRect();
+      const distance = y < rect.top ? rect.top - y : y > rect.bottom ? y - rect.bottom : 0;
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        content = item;
+      }
+    });
+
+    const range = document.createRange();
+    const children = Array.from(content.childNodes).filter(node =>
+      node.nodeType !== Node.COMMENT_NODE
+    );
+    for (const child of children) {
+      try {
+        const childRange = document.createRange();
+        childRange.selectNode(child);
+        const rect = childRange.getBoundingClientRect();
+        if (rect.height && y < rect.top + rect.height / 2) {
+          childRange.collapse(true);
+          return childRange;
+        }
+      } catch {}
+    }
+    range.selectNodeContents(content);
+    range.collapse(false);
+    return range;
+  }
+
+  function getImageDropRange(x, y) {
+    let range = rangeAtPoint(x, y);
+    if (!range || !insideEditor(range.startContainer)) {
+      range = fallbackDropRange(x, y);
+    }
+    if (!range || !insideEditor(range.startContainer)) return null;
+
+    const node = range.startContainer;
+    const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+    if (!element) return range;
+
+    const currentFrame = element.closest(".pw-image-frame");
+    if (currentFrame) {
+      const rect = currentFrame.getBoundingClientRect();
+      range.selectNode(currentFrame);
+      range.collapse(x < rect.left + rect.width / 2);
+      return range;
+    }
+
+    const foldHeading = element.closest(".pw-fold-title,.pw-fold-heading");
+    if (foldHeading) {
+      const section = foldHeading.closest(".pw-fold-section");
+      if (section) {
+        range.selectNode(section);
+        range.collapse(false);
+      }
+    }
+    return range;
+  }
+
+  function startImageMove(event) {
+    const frame = event.target.closest(".pw-image-frame");
+    if (!frame || !editor.contains(frame) || event.button !== 0 || resizeDrag) return;
+
+    event.preventDefault();
+    selectImage(frame);
+    imageMoveDrag = {
+      frame,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      moved: false
+    };
+    try { event.target.setPointerCapture(event.pointerId); } catch {}
+    document.addEventListener("pointermove", moveImagePointer, { passive: false });
+    document.addEventListener("pointerup", finishImageMove);
+    document.addEventListener("pointercancel", cancelImageMove);
+  }
+
+  function moveImagePointer(event) {
+    const drag = imageMoveDrag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+
+    event.preventDefault();
+    drag.moved = true;
+    drag.frame.classList.add("is-dragging");
+    drag.frame.style.transform = "translate(" + dx + "px," + dy + "px)";
+    drag.frame.style.opacity = ".72";
+  }
+
+  function finishImageMove(event) {
+    const drag = imageMoveDrag;
+    if (!drag || (event.pointerId !== undefined && event.pointerId !== drag.pointerId)) return;
+
+    document.removeEventListener("pointermove", moveImagePointer);
+    document.removeEventListener("pointerup", finishImageMove);
+    document.removeEventListener("pointercancel", cancelImageMove);
+    imageMoveDrag = null;
+
+    drag.frame.classList.remove("is-dragging");
+    drag.frame.style.transform = "";
+    drag.frame.style.opacity = "";
+
+    if (!drag.moved) {
+      selectImage(drag.frame);
+      return;
+    }
+
+    suppressImageClick = true;
+    const range = getImageDropRange(event.clientX, event.clientY);
+    if (!range || !dispatchBefore("insertFromPaste")) {
+      selectImage(drag.frame);
+      return;
+    }
+
+    const marker = document.createComment("pixel-writer-image-drop");
+    try {
+      range.insertNode(marker);
+      drag.frame.remove();
+
+      const insertion = document.createRange();
+      insertion.setStartBefore(marker);
+      insertion.collapse(true);
+      const safeInsertion = splitTextBlockAtCaret(insertion);
+      safeInsertion.insertNode(drag.frame);
+      marker.remove();
+
+      const next = drag.frame.nextSibling;
+      if (next && next.nodeType === Node.TEXT_NODE &&
+          (next.nodeValue || "").startsWith("\n")) {
+        setCaret(next, 1);
+      } else {
+        appendCaretLine(drag.frame);
+      }
+
+      dispatchInput("insertFromPaste");
+      selectImage(drag.frame);
+    } catch (error) {
+      marker.remove();
+      console.error("Pixel Writer: image move failed.", error);
+    }
+  }
+
+  function cancelImageMove(event) {
+    if (!imageMoveDrag) return;
+    if (event && event.pointerId !== undefined &&
+        event.pointerId !== imageMoveDrag.pointerId) return;
+
+    const frame = imageMoveDrag.frame;
+    document.removeEventListener("pointermove", moveImagePointer);
+    document.removeEventListener("pointerup", finishImageMove);
+    document.removeEventListener("pointercancel", cancelImageMove);
+    imageMoveDrag = null;
+    frame.classList.remove("is-dragging");
+    frame.style.transform = "";
+    frame.style.opacity = "";
+    selectImage(frame);
+  }
+
+  editor.addEventListener("pointerdown", startImageMove);
 
   function loadImageFile(file) {
     return new Promise((resolve, reject) => {
@@ -763,6 +1001,7 @@
       figure.setAttribute("aria-label", "تصویر سند");
 
       const image = document.createElement("img");
+      image.draggable = false;
       image.alt = file.name.replace(/\.[^.]+$/u, "") || "تصویر سند";
       image.loading = "lazy";
       image.addEventListener("load", () => {
