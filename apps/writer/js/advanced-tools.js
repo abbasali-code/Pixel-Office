@@ -631,6 +631,17 @@
     });
   });
 
+  toolbar.addEventListener("pointerdown", event => {
+    if (selectedImage &&
+        !event.target.closest("#pwImageFrameButton, #pwImageFrameMenu")) {
+      selectedImage.classList.remove("is-selected");
+    }
+  });
+
+  editor.addEventListener("beforeinput", () => {
+    if (selectedImage) selectedImage.classList.remove("is-selected");
+  });
+
   editor.addEventListener("keyup", saveSelection);
   editor.addEventListener("mouseup", saveSelection);
   editor.addEventListener("touchend", saveSelection, { passive: true });
