@@ -352,17 +352,71 @@
     return candidate.splitText(match[0].length);
   }
 
+  function getNextContentNode(block) {
+    const candidate = block && block.nextSibling;
+    if (!candidate || candidate.nodeType !== Node.TEXT_NODE) return candidate;
+    const match = (candidate.nodeValue || "").match(/^\n+/u);
+    if (!match) return candidate;
+    return match[0].length < candidate.length ? candidate : candidate.nextSibling;
+  }
+
+  function hasMovablePreviousNode(block) {
+    const previous = block && block.previousSibling;
+    return Boolean(previous && previous.nodeType !== Node.COMMENT_NODE &&
+      (previous.nodeType !== Node.TEXT_NODE || previous.nodeValue.length));
+  }
+
+  function hasMovableNextNode(block) {
+    const next = getNextContentNode(block);
+    return Boolean(next && next.nodeType !== Node.COMMENT_NODE &&
+      (next.nodeType !== Node.TEXT_NODE || next.nodeValue.length));
+  }
+
   function updateMoveButtonStates(parent) {
     if (!parent) return;
-    const blocks = Array.from(parent.children).filter(node =>
+    Array.from(parent.children).filter(node =>
       node.classList.contains("pw-smart-block")
-    );
-    blocks.forEach((block, index) => {
+    ).forEach(block => {
       const up = block.querySelector('[data-smart-block-action="move-up"]');
       const down = block.querySelector('[data-smart-block-action="move-down"]');
-      if (up) up.disabled = index === 0;
-      if (down) down.disabled = index === blocks.length - 1;
+      if (up) up.disabled = !hasMovablePreviousNode(block);
+      if (down) down.disabled = !hasMovableNextNode(block);
     });
+  }
+
+  function moveBlockAcrossPreviousLine(block, parent, previous) {
+    const trailingLine = takeTrailingLine(block) || document.createTextNode("\n");
+    if (previous.nodeType === Node.TEXT_NODE) {
+      const value = previous.nodeValue || "";
+      let lastBreak = value.lastIndexOf("\n");
+      if (lastBreak === value.length - 1) {
+        lastBreak = value.lastIndexOf("\n", lastBreak - 1);
+      }
+      const splitIndex = lastBreak < 0 ? 0 : lastBreak + 1;
+      const line = splitIndex > 0 ? previous.splitText(splitIndex) : previous;
+      parent.insertBefore(block, line);
+      parent.insertBefore(trailingLine, line);
+    } else {
+      parent.insertBefore(block, previous);
+      parent.insertBefore(trailingLine, previous);
+    }
+  }
+
+  function moveBlockAcrossNextLine(block, parent, next) {
+    const trailingLine = takeTrailingLine(block) || document.createTextNode("\n");
+    if (next.nodeType === Node.TEXT_NODE) {
+      const value = next.nodeValue || "";
+      let splitIndex = value.indexOf("\n");
+      if (value.startsWith("\n")) splitIndex = value.indexOf("\n", 1);
+      if (splitIndex < 0) splitIndex = value.length;
+      if (splitIndex < value.length) next.splitText(splitIndex);
+      parent.insertBefore(next, block);
+    } else {
+      parent.insertBefore(next, block);
+    }
+
+    parent.insertBefore(trailingLine, block);
+    parent.insertBefore(document.createTextNode("\n"), block.nextSibling);
   }
 
   function moveBlock(button, direction) {
@@ -374,17 +428,26 @@
       node.classList.contains("pw-smart-block")
     );
     const index = blocks.indexOf(block);
-    const target = direction === "up" ? blocks[index - 1] : blocks[index + 1];
-    if (!target || !dispatchBeforeInput()) return;
+    const peer = direction === "up" ? blocks[index - 1] : blocks[index + 1];
+    const adjacent = direction === "up"
+      ? block.previousSibling
+      : getNextContentNode(block);
+    if ((!peer && !adjacent) || !dispatchBeforeInput()) return;
 
-    const trailingLine = takeTrailingLine(block);
-    if (direction === "up") {
-      parent.insertBefore(block, target);
+    if (peer) {
+      const trailingLine = takeTrailingLine(block);
+      if (direction === "up") {
+        parent.insertBefore(block, peer);
+      } else {
+        const anchor = getAfterBlockAnchor(peer);
+        parent.insertBefore(block, anchor);
+      }
+      if (trailingLine) parent.insertBefore(trailingLine, block.nextSibling);
+    } else if (direction === "up") {
+      moveBlockAcrossPreviousLine(block, parent, adjacent);
     } else {
-      const anchor = getAfterBlockAnchor(target);
-      parent.insertBefore(block, anchor);
+      moveBlockAcrossNextLine(block, parent, adjacent);
     }
-    if (trailingLine) parent.insertBefore(trailingLine, block.nextSibling);
 
     updateMoveButtonStates(parent);
     dispatchInput();
