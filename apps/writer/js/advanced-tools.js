@@ -753,6 +753,7 @@
         if (window.pixelWriterPagination) {
           window.pixelWriterPagination.paginate();
         }
+        if (selectedImage === figure) renderResizeHandles();
       }, { once: true });
       image.src = src;
       figure.append(image);
