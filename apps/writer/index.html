@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f3">
-  <meta name="description" content="Pixel Writer 1.4.1 Beta — بلوک‌های هوشمند، چک‌لیست، یادداشت، هشدار و کد در اسناد A4.">
+  <meta name="description" content="Pixel Writer 1.5 Beta — بلوک‌های هوشمند، چک‌لیست، یادداشت، هشدار و کد در اسناد A4.">
   <link rel="preload" href="../../assets/fonts/estedad/Estedad-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="./css/font-catalog.css?v=20261230-english-fonts-10">
@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./css/page-background.css?v=20261228-page-bg-direct-handles">
   <link rel="stylesheet" href="./css/writer.css?v=20261230-writer-13-enter-fix">
   <link rel="stylesheet" href="./css/smart-blocks.css?v=20270101-writer-141-smartblock-fixes">
+  <link rel="stylesheet" href="./css/advanced-tools.css?v=20270101-writer-15-advanced">
   <link rel="stylesheet" href="./css/version-history.css?v=20261230-writer-13-history">
   <link rel="stylesheet" href="./css/pagination.css?v=20261230-writer-12-reflow">
   <title>Pixel Writer | Pixel Office</title>
@@ -31,7 +32,7 @@
     </div>
 
     <div class="version-group" aria-label="نسخه‌های نرم‌افزار">
-      <span class="version-pill writer-version"><i></i> Writer <b>1.4.1 Beta</b></span>
+      <span class="version-pill writer-version"><i></i> Writer <b>1.5 Beta</b></span>
       <span class="version-pill engine-version"><i></i> Engine <b>1.0</b></span>
     </div>
 
@@ -216,6 +217,49 @@
               </button>
             </section>
           </div>
+
+          <div class="pw-advanced-tools" id="pwAdvancedTools" role="group" aria-label="ابزارهای پیشرفته سند">
+            <button class="pw-tool-button" id="pwInsertFoldButton" type="button" disabled title="درج بخش تاشو">
+              <span aria-hidden="true">▾</span><span>بخش تاشو</span>
+            </button>
+            <button class="pw-tool-button" id="pwInsertImageButton" type="button" disabled title="درج تصویر">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+              <span>تصویر</span>
+            </button>
+            <input id="pwImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden>
+            <div class="pw-advanced-control">
+              <button class="pw-tool-button" id="pwImageFrameButton" type="button" disabled aria-expanded="false" aria-controls="pwImageFrameMenu" title="قاب تصویر">
+                <span aria-hidden="true">▣</span><span>قاب عکس</span>
+              </button>
+              <section class="pw-tool-menu" id="pwImageFrameMenu" aria-label="انتخاب قاب عکس" hidden>
+                <strong class="pw-tool-menu-heading">قاب تصویر انتخاب‌شده</strong>
+                <button class="pw-frame-option" type="button" data-pw-frame="plain"><span>ساده</span><i aria-hidden="true"></i></button>
+                <button class="pw-frame-option" type="button" data-pw-frame="double"><span>دورخط دوتایی</span><i aria-hidden="true"></i></button>
+                <button class="pw-frame-option" type="button" data-pw-frame="rounded"><span>گوشه‌گرد</span><i aria-hidden="true"></i></button>
+                <button class="pw-frame-option" type="button" data-pw-frame="shadow"><span>سایه‌دار</span><i aria-hidden="true"></i></button>
+                <button class="pw-frame-option" type="button" data-pw-frame="polaroid"><span>پولاروید</span><i aria-hidden="true"></i></button>
+                <button class="pw-frame-option" type="button" data-pw-frame="dashed"><span>خط‌چین</span><i aria-hidden="true"></i></button>
+              </section>
+            </div>
+            <button class="pw-tool-button" id="pwInsertTableButton" type="button" disabled title="درج جدول">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg>
+              <span>جدول</span>
+            </button>
+            <div class="pw-advanced-control">
+              <button class="pw-tool-button" id="pwTextStyleButton" type="button" disabled aria-expanded="false" aria-controls="pwTextStyleMenu" title="استایل متن">
+                <span aria-hidden="true">A</span><span>استایل متن</span>
+              </button>
+              <section class="pw-tool-menu" id="pwTextStyleMenu" aria-label="استایل‌های متن" hidden>
+                <strong class="pw-tool-menu-heading">استایل‌های آماده</strong>
+                <div id="pwPresetStyleList"></div>
+                <div class="pw-menu-divider"></div>
+                <strong class="pw-style-section-label">استایل‌های اختصاصی من</strong>
+                <div id="pwCustomStyleList"></div>
+                <button class="pw-style-create" id="pwCreateStyleButton" type="button">＋ ساخت استایل جدید</button>
+                <p class="pw-style-status" id="pwTextStyleStatus" role="status" aria-live="polite">برای اعمال استایل، ابتدا متن را انتخاب کن.</p>
+              </section>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -245,7 +289,7 @@
 
     <footer class="writer-footer">
       <span><i class="footer-dot"></i> آماده نوشتن</span>
-      <span>Pixel Writer · نسخه ۱.۴.۱ آزمایشی</span>
+      <span>Pixel Writer · نسخه ۱.۵ آزمایشی</span>
       <div class="document-statistics" id="documentStatistics" role="group" aria-label="آمار زنده سند">
         <span class="document-statistics-item" title="تعداد واژه‌های سند"><span>واژه‌ها</span><strong id="statWords">۰</strong></span>
         <span class="document-statistics-item" title="تعداد کاراکترها با احتساب فاصله‌ها"><span>حروف با فاصله</span><strong id="statCharsWithSpaces">۰</strong></span>
@@ -263,6 +307,60 @@
       <span id="directionStatus">جهت نوشتار: راست‌به‌چپ</span>
     </footer>
   </main>
+
+
+  <dialog class="pw-writer-dialog" id="pwTableDialog" aria-labelledby="pwTableDialogTitle">
+    <form class="pw-dialog-form" id="pwTableForm">
+      <div class="pw-dialog-heading">
+        <strong id="pwTableDialogTitle">درج جدول جدید</strong>
+        <span>ابعاد جدول را مشخص کن. سطر اول به‌عنوان سرستون ساخته می‌شود.</span>
+      </div>
+      <div class="pw-dialog-fields">
+        <label class="pw-dialog-field">تعداد سطرها
+          <input id="pwTableRows" type="number" min="2" max="12" value="3" required>
+        </label>
+        <label class="pw-dialog-field">تعداد ستون‌ها
+          <input id="pwTableColumns" type="number" min="1" max="8" value="3" required>
+        </label>
+      </div>
+      <div class="pw-dialog-actions">
+        <button type="button" data-pw-close-dialog>انصراف</button>
+        <button type="submit">درج جدول</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="pw-writer-dialog" id="pwCreateStyleDialog" aria-labelledby="pwCreateStyleTitle">
+    <form class="pw-dialog-form" id="pwCreateStyleForm">
+      <div class="pw-dialog-heading">
+        <strong id="pwCreateStyleTitle">ساخت استایل متن جدید</strong>
+        <span>استایل ساخته‌شده در مرورگر ذخیره می‌شود و در سندهای بعدی هم قابل استفاده است.</span>
+      </div>
+      <label class="pw-dialog-field">نام استایل
+        <input id="pwStyleName" type="text" maxlength="32" placeholder="مثلاً تیتر آبی" required>
+      </label>
+      <div class="pw-dialog-fields">
+        <label class="pw-dialog-field">اندازه متن (پیکسل)
+          <input id="pwStyleSize" type="number" min="10" max="48" value="16" required>
+        </label>
+        <label class="pw-dialog-field">رنگ متن
+          <input id="pwStyleColor" type="color" value="#30352f">
+        </label>
+        <label class="pw-dialog-field">رنگ پس‌زمینه
+          <input id="pwStyleBackground" type="color" value="#fff1bd">
+        </label>
+      </div>
+      <div class="pw-style-checks">
+        <label><input id="pwStyleBold" type="checkbox" checked> ضخیم</label>
+        <label><input id="pwStyleItalic" type="checkbox"> مورب</label>
+        <label><input id="pwStyleUnderline" type="checkbox"> زیرخط</label>
+      </div>
+      <div class="pw-dialog-actions">
+        <button type="button" data-pw-close-dialog>انصراف</button>
+        <button type="submit">ذخیره استایل</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog class="version-history-dialog" id="versionHistoryDialog" aria-labelledby="versionHistoryTitle">
     <div class="version-history-shell">
@@ -365,5 +463,6 @@
   <script src="./js/page-background.js?v=20261230-writer-13-history" defer></script>
   <script src="./js/document-statistics.js?v=20270101-writer-14-smart-blocks" defer></script>
   <script src="./js/smart-blocks.js?v=20270101-writer-141-smartblock-fixes-3" defer></script>
+  <script src="./js/advanced-tools.js?v=20270101-writer-15-advanced" defer></script>
 </body>
 </html>
