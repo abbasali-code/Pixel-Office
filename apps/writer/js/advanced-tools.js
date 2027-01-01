@@ -507,9 +507,13 @@
   }
 
   function renderResizeHandles() {
+    if (resizeDrag) return;
+    if (selectedImage && !editor.contains(selectedImage)) selectedImage = null;
+    if (selectedTable && !editor.contains(selectedTable)) selectedTable = null;
     resizeOverlay.replaceChildren();
     if (selectedImage) renderImageResizeHandles();
     else if (selectedTable) renderTableResizeHandles();
+    else frameButton.disabled = true;
   }
 
   function selectImage(frame) {
@@ -543,6 +547,7 @@
 
   window.addEventListener("resize", renderResizeHandles, { passive: true });
   window.addEventListener("scroll", renderResizeHandles, { passive: true, capture: true });
+  window.addEventListener("pixelwriterpageschange", renderResizeHandles);
 
   function ensureColumnGroup(table) {
     let group = table.querySelector(":scope > colgroup");
