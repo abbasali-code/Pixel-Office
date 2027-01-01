@@ -406,7 +406,18 @@
     if (!title || !editor.contains(title) || event.key !== "Enter" ||
         event.shiftKey || event.isComposing) return;
     event.preventDefault();
-    focusFoldBody(title.closest(".pw-fold-section"), false);
+
+    const section = title.closest(".pw-fold-section");
+    if (section && section.classList.contains("is-collapsed")) {
+      if (!dispatchBefore("insertFromPaste")) return;
+      section.classList.remove("is-collapsed");
+      const body = section.querySelector(".pw-fold-body");
+      const toggle = section.querySelector('[data-pw-action="toggle-fold"]');
+      if (body) body.hidden = false;
+      if (toggle) toggle.setAttribute("aria-expanded", "true");
+      dispatchInput("insertFromPaste");
+    }
+    focusFoldBody(section, false);
   });
 
   function clearResizeSelection() {
