@@ -366,6 +366,7 @@
     }
 
     try {
+      clearImageSelection();
       const src = await loadImageFile(file);
       const figure = document.createElement("figure");
       figure.className = "pw-image-frame pw-image-frame--plain";
@@ -407,6 +408,7 @@
     button.addEventListener("click", () => {
       if (!selectedImage || !editor.contains(selectedImage)) return;
       if (!dispatchBefore("insertFromPaste")) return;
+      selectedImage.classList.remove("is-selected");
       selectedImage.classList.remove(...frameClasses);
       selectedImage.classList.add("pw-image-frame--" + button.dataset.pwFrame);
       dispatchInput("insertFromPaste");
