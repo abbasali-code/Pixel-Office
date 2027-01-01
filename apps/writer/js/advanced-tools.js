@@ -382,7 +382,6 @@
 
       if (insertNodeAtSelection(figure)) {
         selectedImage = figure;
-        selectedImage.classList.add("is-selected");
         frameButton.disabled = false;
       }
     } catch (error) {
