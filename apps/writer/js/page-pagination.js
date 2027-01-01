@@ -275,6 +275,7 @@
 
     const candidate = children[index];
     if (!candidate || candidate.nodeType !== Node.ELEMENT_NODE) return null;
+    if (candidate.classList.contains("pw-fold-section")) return null;
 
     const atomicSelector = "img,video,iframe,svg,canvas,table,.pw-smart-block,.pw-image-frame";
     if (!candidate.matches(atomicSelector) && !candidate.querySelector(atomicSelector)) {
