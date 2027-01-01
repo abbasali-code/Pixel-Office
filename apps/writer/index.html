@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f3">
-  <meta name="description" content="Pixel Writer 1.3 Beta — تاریخچه نسخه‌های سند و صفحه‌بندی واقعی A4.">
+  <meta name="description" content="Pixel Writer 1.4 Beta — بلوک‌های هوشمند، چک‌لیست، یادداشت، هشدار و کد در اسناد A4.">
   <link rel="preload" href="../../assets/fonts/estedad/Estedad-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="./css/font-catalog.css?v=20261230-english-fonts-10">
   <link rel="stylesheet" href="./css/font-manager.css?v=20261230-english-fonts-10">
   <link rel="stylesheet" href="./css/page-background.css?v=20261228-page-bg-direct-handles">
   <link rel="stylesheet" href="./css/writer.css?v=20261230-writer-13-enter-fix">
+  <link rel="stylesheet" href="./css/smart-blocks.css?v=20270101-writer-14-smart-blocks">
   <link rel="stylesheet" href="./css/version-history.css?v=20261230-writer-13-history">
   <link rel="stylesheet" href="./css/pagination.css?v=20261230-writer-12-reflow">
   <title>Pixel Writer | Pixel Office</title>
@@ -30,7 +31,7 @@
     </div>
 
     <div class="version-group" aria-label="نسخه‌های نرم‌افزار">
-      <span class="version-pill writer-version"><i></i> Writer <b>1.3 Beta</b></span>
+      <span class="version-pill writer-version"><i></i> Writer <b>1.4 Beta</b></span>
       <span class="version-pill engine-version"><i></i> Engine <b>1.0</b></span>
     </div>
 
@@ -190,6 +191,31 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 14h6m-3-3v6"/></svg>
             <span>صفحه جدید</span>
           </button>
+          <div class="smart-block-control" id="smartBlockControl">
+            <button class="smart-block-trigger" id="smartBlockButton" type="button" disabled aria-haspopup="true" aria-expanded="false" aria-controls="smartBlockMenu">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span>بلوک هوشمند</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+            </button>
+            <section class="smart-block-menu" id="smartBlockMenu" aria-label="افزودن بلوک هوشمند" hidden>
+              <button class="smart-block-option" type="button" data-smart-block-type="note">
+                <span class="smart-block-option-icon" aria-hidden="true">💡</span>
+                <span class="smart-block-option-copy"><strong>نکته</strong><small>نمایش یک یادداشت مهم در سند</small></span>
+              </button>
+              <button class="smart-block-option" type="button" data-smart-block-type="warning">
+                <span class="smart-block-option-icon" aria-hidden="true">⚠</span>
+                <span class="smart-block-option-copy"><strong>هشدار</strong><small>برجسته‌کردن یک هشدار یا تذکر</small></span>
+              </button>
+              <button class="smart-block-option" type="button" data-smart-block-type="checklist">
+                <span class="smart-block-option-icon" aria-hidden="true">✓</span>
+                <span class="smart-block-option-copy"><strong>چک‌لیست</strong><small>موارد قابل علامت‌گذاری و پیگیری</small></span>
+              </button>
+              <button class="smart-block-option" type="button" data-smart-block-type="code">
+                <span class="smart-block-option-icon" aria-hidden="true">&lt;/&gt;</span>
+                <span class="smart-block-option-copy"><strong>کد</strong><small>کادر مخصوص نوشتن و نگهداری کد</small></span>
+              </button>
+            </section>
+          </div>
         </div>
       </div>
 
@@ -219,7 +245,7 @@
 
     <footer class="writer-footer">
       <span><i class="footer-dot"></i> آماده نوشتن</span>
-      <span>Pixel Writer · نسخه ۱.۳ آزمایشی</span>
+      <span>Pixel Writer · نسخه ۱.۴ آزمایشی</span>
       <div class="document-statistics" id="documentStatistics" role="group" aria-label="آمار زنده سند">
         <span class="document-statistics-item" title="تعداد واژه‌های سند"><span>واژه‌ها</span><strong id="statWords">۰</strong></span>
         <span class="document-statistics-item" title="تعداد کاراکترها با احتساب فاصله‌ها"><span>حروف با فاصله</span><strong id="statCharsWithSpaces">۰</strong></span>
@@ -332,11 +358,12 @@
     </div>
   </dialog>
 
-  <script src="./js/page-pagination.js?v=20261230-writer-13-enter-fix" defer></script>
+  <script src="./js/page-pagination.js?v=20270101-writer-14-block-atomic" defer></script>
   <script src="./js/writer.js?v=20261230-writer-13-enter-fix-2" defer></script>
   <script src="./js/version-history.js?v=20261230-writer-13-history" defer></script>
   <script src="./js/font-manager.js?v=20261230-english-fonts-10" defer></script>
   <script src="./js/page-background.js?v=20261230-writer-13-history" defer></script>
-  <script src="./js/document-statistics.js?v=20261230-writer-12-real-pages" defer></script>
+  <script src="./js/document-statistics.js?v=20270101-writer-14-smart-blocks" defer></script>
+  <script src="./js/smart-blocks.js?v=20270101-writer-14-smart-blocks" defer></script>
 </body>
 </html>
