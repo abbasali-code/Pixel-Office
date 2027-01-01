@@ -637,6 +637,7 @@
   }
 
   function handleBlankSurfaceClick(event) {
+    if (!editor.isContentEditable) return;
     const target = elementFromNode(event.target);
     if (!target || target.closest(".pw-smart-block") ||
         target.closest("[data-smart-block-action]")) return;
