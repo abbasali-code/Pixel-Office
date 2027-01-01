@@ -399,9 +399,14 @@
       figure.setAttribute("aria-label", "تصویر سند");
 
       const image = document.createElement("img");
-      image.src = src;
       image.alt = file.name.replace(/\.[^.]+$/u, "") || "تصویر سند";
       image.loading = "lazy";
+      image.addEventListener("load", () => {
+        if (window.pixelWriterPagination) {
+          window.pixelWriterPagination.paginate();
+        }
+      }, { once: true });
+      image.src = src;
       figure.append(image);
 
       if (insertNodeAtSelection(figure)) {
