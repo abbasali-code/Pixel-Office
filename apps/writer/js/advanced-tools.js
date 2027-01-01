@@ -659,7 +659,7 @@
       if (cols.length !== cells.length) return;
 
       selectedTable.style.tableLayout = "fixed";
-      selectedTable.style.width = tableWidth + "px";
+      selectedTable.style.width = "100%";
       const widths = cells.map(cell =>
         cell.getBoundingClientRect().width / Math.max(.01, scaleX)
       );
@@ -746,8 +746,10 @@
       const rightWidth = drag.rightStart - dx;
       if (leftWidth < 42 || rightWidth < 42) return;
 
-      drag.cols[drag.leftIndex].style.width = leftWidth + "px";
-      drag.cols[drag.rightIndex].style.width = rightWidth + "px";
+      drag.cols[drag.leftIndex].style.width =
+        (leftWidth / drag.tableWidth * 100) + "%";
+      drag.cols[drag.rightIndex].style.width =
+        (rightWidth / drag.tableWidth * 100) + "%";
       drag.changed = true;
       if (window.pixelWriterPagination) window.pixelWriterPagination.paginate();
       return;
