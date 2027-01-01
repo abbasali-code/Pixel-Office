@@ -484,7 +484,7 @@
 
     const wrapped = [];
     nodes.reverse().forEach(node => {
-      if (!node.parentNode || node.parentElement.closest("[contenteditable='false']")) return;
+      if (!node.parentNode || !node.parentElement || !node.parentElement.isContentEditable) return;
 
       const start = node === range.startContainer ? range.startOffset : 0;
       const end = node === range.endContainer ? range.endOffset : node.length;
